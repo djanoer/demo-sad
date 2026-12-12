@@ -6,7 +6,7 @@
  *  2. 21+ Age Gate for SUADE content (confirm, decline -> AMDK, lock again)
  *  3. Mobile navigation drawer
  *  4. Contact Form validation + AJAX submission (preserves input on failure)
- *  5. Navigation scrollspy
+ *  5. Sticky header scrollspy
  *  6. Back-to-top button
  *  7. Subtle content-first section reveal
  *
@@ -251,7 +251,7 @@
 	}
 
 	/* -------------------------------------------------------------------------
-	 * 5. Navigation Scrollspy (highlights active section in view)
+	 * 5. Sticky Header Scrollspy (highlights active section in view)
 	 * ---------------------------------------------------------------------- */
 	var reducedMotionQuery = window.matchMedia
 		? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -286,10 +286,11 @@
 
 	if (trackedSections.length) {
 		var spyTicking = false;
+		var headerEl = document.querySelector('.sad-header');
 
 		var updateScrollspy = function () {
 			spyTicking = false;
-			var offset = 48;
+			var offset = (headerEl ? headerEl.offsetHeight : 78) + 48;
 			var scrollY = window.scrollY || window.pageYOffset || 0;
 			var currentId = '';
 

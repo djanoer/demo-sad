@@ -284,15 +284,18 @@ p {
 	opacity: 0.82;
 }
 
-/* Header & Navigation (static) */
+/* Header & Sticky Navigation */
 .sad-header {
-	position: static;
+	position: sticky;
+	top: 0;
+	z-index: 1000;
 	background: var(--sad-surface-header);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
 	border-bottom: 1px solid var(--sad-border-gold);
 }
 
 .sad-header__inner {
-	position: relative;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -488,7 +491,7 @@ p {
 /* Sections — Strict 8px scale rhythm */
 .sad-section {
 	padding: var(--sad-space-12) 0;
-	scroll-margin-top: var(--sad-space-2);
+	scroll-margin-top: calc(var(--sad-header-height) + var(--sad-space-2));
 }
 
 .sad-section--tinted {
@@ -785,7 +788,7 @@ p {
 
 /* 3. PRODUCTS */
 .sad-product-group {
-	scroll-margin-top: var(--sad-space-2);
+	scroll-margin-top: calc(var(--sad-header-height) + var(--sad-space-3));
 }
 
 .sad-product-group + .sad-product-group {
@@ -2004,7 +2007,6 @@ body.sad-lightbox-open {
 		top: 100%;
 		left: 0;
 		right: 0;
-		z-index: 100;
 		background: var(--sad-surface);
 		border-bottom: 2px solid var(--sad-accent);
 		padding: var(--sad-space-2) var(--sad-space-3) var(--sad-space-3);
