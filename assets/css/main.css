@@ -651,19 +651,27 @@ p {
 }
 
 /* 2. BRAND STORY */
+.sad-story .sad-section__header {
+	margin-bottom: var(--sad-space-4);
+}
+
+.sad-story .sad-section__header .sad-ornament {
+	margin-bottom: 0;
+}
+
 .sad-story__narrative {
-	max-width: var(--sad-measure);
+	max-width: 74ch;
 	margin: 0 auto var(--sad-space-6);
 	text-align: center;
 }
 
 .sad-story__lead {
 	font-family: var(--sad-font-serif);
-	font-size: var(--sad-text-h3);
-	font-weight: 600;
-	line-height: 1.45;
+	font-size: var(--sad-text-h4);
+	font-weight: 500;
+	line-height: 1.5;
 	color: var(--sad-text-strong);
-	margin-bottom: var(--sad-space-2);
+	margin-bottom: var(--sad-space-3);
 }
 
 .sad-story__body {
