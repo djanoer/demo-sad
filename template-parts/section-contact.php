@@ -63,7 +63,7 @@ $msg_ph         = sad_ui_pair( 'form_message_ph' );
 									target="_blank"
 									rel="noopener noreferrer"
 								>
-									<?php echo esc_html( SAD_LINKEDIN_DISPLAY ); ?> &#8599;
+									<?php echo esc_html( SAD_LINKEDIN_DISPLAY ); ?>&nbsp;&#8599;
 								</a>
 							</dd>
 						</div>

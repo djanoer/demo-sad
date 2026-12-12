@@ -107,9 +107,38 @@ $sad_home_url  = trailingslashit( home_url( '/' ) );
 			&times;
 		</button>
 		<figure class="sad-lightbox__figure">
-			<img id="sad-lightbox-img" class="sad-lightbox__img" src="" alt="" />
+			<div class="sad-lightbox__stage">
+				<button
+					type="button"
+					class="sad-lightbox__nav sad-lightbox__nav--prev"
+					data-sad-lightbox-prev
+					hidden
+					<?php
+					$lb_prev_pair = sad_ui_pair( 'lightbox_prev' );
+					echo sad_bi_attr( 'aria-label', $lb_prev_pair['id'], $lb_prev_pair['en'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					?>
+				>
+					<span aria-hidden="true">&#8249;</span>
+				</button>
+				<img id="sad-lightbox-img" class="sad-lightbox__img" src="" alt="" />
+				<button
+					type="button"
+					class="sad-lightbox__nav sad-lightbox__nav--next"
+					data-sad-lightbox-next
+					hidden
+					<?php
+					$lb_next_pair = sad_ui_pair( 'lightbox_next' );
+					echo sad_bi_attr( 'aria-label', $lb_next_pair['id'], $lb_next_pair['en'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					?>
+				>
+					<span aria-hidden="true">&#8250;</span>
+				</button>
+			</div>
 			<figcaption class="sad-lightbox__caption">
-				<strong id="sad-lightbox-title"></strong>
+				<div class="sad-lightbox__caption-head">
+					<strong id="sad-lightbox-title"></strong>
+					<span id="sad-lightbox-counter" class="sad-lightbox__counter" aria-live="polite" hidden></span>
+				</div>
 				<p id="sad-lightbox-desc"></p>
 			</figcaption>
 		</figure>
@@ -127,7 +156,7 @@ $sad_top_pair = sad_ui_pair( 'back_to_top' );
 	<?php echo sad_bi_attr( 'aria-label', $sad_top_pair['id'], $sad_top_pair['en'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 >
 	<span class="sad-back-to-top__arrow" aria-hidden="true">&uarr;</span>
-	<span class="sad-back-to-top__label"><?php sad_e( 'back_to_top' ); ?></span>
+	<span class="sad-back-to-top__label sad-sr-only"><?php sad_e( 'back_to_top' ); ?></span>
 </button>
 
 <?php wp_footer(); ?>

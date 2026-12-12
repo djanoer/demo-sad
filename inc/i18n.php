@@ -180,6 +180,14 @@ function sad_get_ui_strings() {
 			'id' => 'Tutup pratinjau',
 			'en' => 'Close preview',
 		),
+		'lightbox_prev'       => array(
+			'id' => 'Gambar sebelumnya',
+			'en' => 'Previous image',
+		),
+		'lightbox_next'       => array(
+			'id' => 'Gambar berikutnya',
+			'en' => 'Next image',
+		),
 		'map_title'           => array(
 			'id' => 'Peta lokasi PT Sumber Air Dewa, Tabanan, Bali',
 			'en' => 'Location map of PT Sumber Air Dewa, Tabanan, Bali',

@@ -337,12 +337,12 @@ function sad_get_demo_content() {
 				'en' => 'Demo Visual Gallery',
 			),
 			'heading'  => array(
-				'id' => 'Ruang Galeri yang Mudah Diperbarui dari Admin',
-				'en' => 'A Visual Gallery Easy to Update from Admin',
+				'id' => 'Galeri: Tabanan, Produksi & Peracikan',
+				'en' => 'Gallery: Tabanan, Production & Craft',
 			),
 			'subtitle' => array(
-				'id' => 'Enam visual konsep di bawah adalah contoh ilustrasi demo. Melalui admin WordPress, tim perusahaan dapat langsung mengunggah foto pabrik, proses penyeduhan, acara, dan produk asli tanpa menyentuh kode.',
-				'en' => 'The six concept visuals below are demo illustrations. Through WordPress admin, your team can upload authentic facility, brewing, event, and product photography directly without touching code.',
+				'id' => 'Enam visual konsep di bawah adalah contoh ilustrasi demo — gambaran suasana Tabanan, fasilitas produksi, dan proses peracikan yang akan digantikan foto asli setelah kerja sama disepakati.',
+				'en' => 'The six concept visuals below are demo illustrations — a preview of the Tabanan setting, production facility, and brewing process, to be replaced with authentic photography once the partnership is confirmed.',
 			),
 		),
 

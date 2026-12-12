@@ -77,7 +77,7 @@ $sad_logo_url = sad_get_logo_url();
 								target="_blank"
 								rel="noopener noreferrer"
 							>
-								<?php echo esc_html( SAD_LINKEDIN_DISPLAY ); ?> &#8599;
+								<?php echo esc_html( SAD_LINKEDIN_DISPLAY ); ?>&nbsp;&#8599;
 							</a>
 						</dd>
 					</div>

@@ -73,8 +73,8 @@
 			var isSyncingProgrammatically = false;
 			var autoplayTimer = null;
 			var resumeTimer = null;
+			var autoplayEnabled = false;
 			var isPlaying = false;
-			var isExplicitlyPaused = false;
 			var isInteractionPaused = false;
 			var pointerDownOnToggle = false;
 			var isPointerInsideGallery = false;
@@ -161,22 +161,25 @@
 
 			/* -----------------------------------------------------------------
 			 * Accessible Autoplay (WCAG 2.2.2 Level A)
-			 * Distinguishes interaction pauses (auto-resume) from explicit
-			 * pauses (stay paused until Play is pressed).
+			 * Separates explicit user intent (autoplayEnabled) from transient
+			 * interaction pauses (hover/touch/focus/lightbox) so the Pause/Play
+			 * button always reflects the user's explicit choice.
 			 * -------------------------------------------------------------- */
 			function syncAutoplayButton() {
+				var showPauseAction = autoplayEnabled && !prefersReducedMotion();
+				carousel.setAttribute('data-sad-autoplay-enabled', showPauseAction ? 'true' : 'false');
 				carousel.setAttribute('data-sad-autoplay-state', isPlaying ? 'playing' : 'paused');
 				if (!autoplayBtn) {
 					return;
 				}
 				if (pauseLabel) {
-					pauseLabel.hidden = !isPlaying;
+					pauseLabel.hidden = !showPauseAction;
 				}
 				if (resumeLabel) {
-					resumeLabel.hidden = isPlaying;
+					resumeLabel.hidden = showPauseAction;
 				}
 				if (autoplayIcon) {
-					autoplayIcon.innerHTML = isPlaying ? '&#10074;&#10074;' : '&#9654;';
+					autoplayIcon.innerHTML = showPauseAction ? '&#10074;&#10074;' : '&#9654;';
 				}
 				autoplayBtn.disabled = prefersReducedMotion();
 			}
@@ -197,63 +200,16 @@
 				syncAutoplayButton();
 			}
 
-			function pauseExplicitly() {
+			function startAutoplayInterval() {
 				clearResumeTimer();
-				isExplicitlyPaused = true;
-				isInteractionPaused = false;
-				stopAutoplayInterval();
-			}
-
-			function pauseForInteraction() {
-				clearResumeTimer();
-				if (isExplicitlyPaused) {
-					return;
-				}
-				if (isPlaying) {
-					isInteractionPaused = true;
-					stopAutoplayInterval();
-				}
-			}
-
-			function hasActiveCarouselFocus() {
-				var active = document.activeElement;
-				return !!(active && active !== document.body && carousel.contains(active));
-			}
-
-			function scheduleAutoResume() {
-				clearResumeTimer();
-				if (isExplicitlyPaused || !isInteractionPaused || isPlaying || prefersReducedMotion()) {
-					return;
-				}
-				if (isLightboxOpen() || isPointerInsideGallery || isTouchActive || isDragging || hasActiveCarouselFocus()) {
-					return;
-				}
-				resumeTimer = window.setTimeout(function () {
-					resumeTimer = null;
-					if (isExplicitlyPaused || isPlaying || prefersReducedMotion()) {
-						return;
-					}
-					if (isLightboxOpen() || isPointerInsideGallery || isTouchActive || isDragging || hasActiveCarouselFocus()) {
-						return;
-					}
-					isInteractionPaused = false;
-					startAutoplay();
-				}, AUTOPLAY_RESUME_MS);
-			}
-
-			function startAutoplay() {
-				clearResumeTimer();
-				if (prefersReducedMotion() || slides.length < 2) {
-					isExplicitlyPaused = false;
-					isInteractionPaused = false;
+				if (prefersReducedMotion() || slides.length < 2 || !autoplayEnabled) {
 					stopAutoplayInterval();
 					return;
 				}
-				isExplicitlyPaused = false;
-				isInteractionPaused = false;
 				if (autoplayTimer) {
 					window.clearInterval(autoplayTimer);
 				}
+				isInteractionPaused = false;
 				isPlaying = true;
 				syncAutoplayButton();
 
@@ -267,16 +223,71 @@
 				}, AUTOPLAY_MS);
 			}
 
+			function pauseExplicitly() {
+				clearResumeTimer();
+				autoplayEnabled = false;
+				isInteractionPaused = false;
+				stopAutoplayInterval();
+			}
+
+			function pauseForInteraction() {
+				clearResumeTimer();
+				if (!autoplayEnabled) {
+					return;
+				}
+				isInteractionPaused = true;
+				if (isPlaying) {
+					stopAutoplayInterval();
+				}
+			}
+
+			function hasActiveCarouselFocus() {
+				var active = document.activeElement;
+				return !!(active && active !== document.body && carousel.contains(active));
+			}
+
+			function scheduleAutoResume() {
+				clearResumeTimer();
+				if (!autoplayEnabled || !isInteractionPaused || isPlaying || prefersReducedMotion()) {
+					return;
+				}
+				if (isLightboxOpen() || isPointerInsideGallery || isTouchActive || isDragging || hasActiveCarouselFocus()) {
+					return;
+				}
+				resumeTimer = window.setTimeout(function () {
+					resumeTimer = null;
+					if (!autoplayEnabled || isPlaying || prefersReducedMotion()) {
+						return;
+					}
+					if (isLightboxOpen() || isPointerInsideGallery || isTouchActive || isDragging || hasActiveCarouselFocus()) {
+						return;
+					}
+					startAutoplayInterval();
+				}, AUTOPLAY_RESUME_MS);
+			}
+
+			function startAutoplay() {
+				clearResumeTimer();
+				if (prefersReducedMotion() || slides.length < 2) {
+					autoplayEnabled = false;
+					isInteractionPaused = false;
+					stopAutoplayInterval();
+					return;
+				}
+				autoplayEnabled = true;
+				startAutoplayInterval();
+			}
+
 			// Observe lightbox close so an interaction pause resumes cleanly once closed.
 			var lightboxEl = document.getElementById('sad-lightbox');
 			if (lightboxEl && 'MutationObserver' in window) {
 				var lbObserver = new MutationObserver(function () {
 					if (isLightboxOpen()) {
 						clearResumeTimer();
-						if (isPlaying) {
+						if (autoplayEnabled) {
 							pauseForInteraction();
 						}
-					} else if (isInteractionPaused && !isExplicitlyPaused) {
+					} else if (autoplayEnabled && isInteractionPaused) {
 						scheduleAutoResume();
 					}
 				});
@@ -298,7 +309,7 @@
 
 				autoplayBtn.addEventListener('click', function () {
 					pointerDownOnToggle = false;
-					if (isPlaying) {
+					if (autoplayEnabled) {
 						pauseExplicitly();
 					} else {
 						startAutoplay();
@@ -316,7 +327,7 @@
 				}
 				isPointerInsideGallery = true;
 				clearResumeTimer();
-				if (isPlaying) {
+				if (autoplayEnabled) {
 					pauseForInteraction();
 				}
 			}
@@ -330,7 +341,7 @@
 				}
 				isPointerInsideGallery = true;
 				clearResumeTimer();
-				if (isPlaying) {
+				if (autoplayEnabled) {
 					pauseForInteraction();
 				}
 			}
@@ -362,7 +373,7 @@
 					return;
 				}
 				clearResumeTimer();
-				if (isPlaying) {
+				if (autoplayEnabled) {
 					pauseForInteraction();
 				}
 			});
@@ -383,6 +394,8 @@
 				reducedMotionQuery.addEventListener('change', function () {
 					if (prefersReducedMotion()) {
 						clearResumeTimer();
+						autoplayEnabled = false;
+						isInteractionPaused = false;
 						stopAutoplayInterval();
 					} else {
 						syncAutoplayButton();
@@ -447,10 +460,13 @@
 			);
 
 			// Touch interaction pauses autoplay and auto-resumes AUTOPLAY_RESUME_MS after touchend.
-			function handleTouchStart() {
+			function handleTouchStart(ev) {
+				if (isOnAutoplayBtn(ev && ev.target)) {
+					return;
+				}
 				isTouchActive = true;
 				clearResumeTimer();
-				if (isPlaying) {
+				if (autoplayEnabled) {
 					pauseForInteraction();
 				}
 			}
