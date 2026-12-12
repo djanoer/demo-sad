@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450" role="img" aria-label="AMDK 1.5 L · DEMO">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEFBF3"/>
+      <stop offset="100%" stop-color="#F3EAD5"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DFC580"/>
+      <stop offset="50%" stop-color="#CAAD62"/>
+      <stop offset="100%" stop-color="#A78942"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <rect x="18" y="18" width="564" height="414" rx="12" fill="none" stroke="url(#goldGrad)" stroke-width="1.6" opacity="0.82"/>
+  <rect x="25" y="25" width="550" height="400" rx="8" fill="none" stroke="#CAAD62" stroke-width="0.75" opacity="0.45"/>
+  
+    <circle cx="300" cy="215" r="132" fill="#FEFBF3" opacity="0.58"/>
+    <circle cx="300" cy="215" r="118" fill="none" stroke="#CAAD62" stroke-width="1" stroke-dasharray="3 5" opacity="0.65"/>
+    <path d="M90 340 Q200 315 300 340 T510 340" fill="none" stroke="#365168" stroke-width="1.5" opacity="0.2"/>
+    <path d="M90 356 Q200 331 300 356 T510 356" fill="none" stroke="#CAAD62" stroke-width="1.2" opacity="0.45"/>
+    <polygon points="148,120 150.8,127.2 158,130 150.8,132.8 148,140 145.2,132.8 138,130 145.2,127.2" fill="#CAAD62" opacity="0.88"/>
+    <polygon points="454,140 456.24,145.76 462,148 456.24,150.24 454,156 451.76,150.24 446,148 451.76,145.76" fill="#365168" opacity="0.88"/>
+    <polygon points="436,284 437.68,288.32 442,290 437.68,291.68 436,296 434.32,291.68 430,290 434.32,288.32" fill="#CAAD62" opacity="0.88"/>
+    <rect x="286.0" y="78" width="28" height="18" rx="4" fill="#365168"/>
+    <rect x="289.0" y="96" width="22" height="14" fill="#FEFBF3" stroke="#365168" stroke-width="2"/>
+    <path d="M289.0 110 Q262 130 262 156 L262 332 Q262 346 276 346 L324 346 Q338 346 338 332 L338 156 Q338 130 311.0 110 Z" fill="#FEFBF3" stroke="#365168" stroke-width="2.4"/>
+    <path d="M266 190 Q300.0 180 334 190 L334 332 Q334 342 324 342 L276 342 Q266 342 266 332 Z" fill="#365168" opacity="0.12"/>
+    <rect x="265" y="206" width="70" height="72" fill="#365168"/>
+    <rect x="265" y="209" width="70" height="2" fill="#CAAD62"/>
+    <rect x="265" y="273" width="70" height="2" fill="#CAAD62"/>
+    <text x="300.0" y="238" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#FEFBF3">1.5 L</text>
+    <text x="300.0" y="258" text-anchor="middle" font-family="sans-serif" font-size="9" letter-spacing="2" fill="#CAAD62">DEMO</text>
+    <text x="300" y="398" text-anchor="middle" font-family="Georgia, serif" font-size="15" letter-spacing="3" fill="#365168">AMDK 1.5 L · DEMO</text>
+    
+</svg>

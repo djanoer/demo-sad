@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450" role="img" aria-label="RASPBERRY GOSE">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D3042"/>
+      <stop offset="100%" stop-color="#365168"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DFC580"/>
+      <stop offset="50%" stop-color="#CAAD62"/>
+      <stop offset="100%" stop-color="#A78942"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <rect x="18" y="18" width="564" height="414" rx="12" fill="none" stroke="url(#goldGrad)" stroke-width="1.6" opacity="0.82"/>
+  <rect x="25" y="25" width="550" height="400" rx="8" fill="none" stroke="#CAAD62" stroke-width="0.75" opacity="0.45"/>
+  
+    <circle cx="300" cy="212" r="136" fill="#365168" opacity="0.4"/>
+    <circle cx="300" cy="212" r="122" fill="none" stroke="#CAAD62" stroke-width="1.2" opacity="0.58"/>
+    <circle cx="300" cy="168" r="42" fill="#CAAD62" opacity="0.18"/>
+    <polygon points="150,120 152.8,127.2 160,130 152.8,132.8 150,140 147.2,132.8 140,130 147.2,127.2" fill="#CAAD62" opacity="0.88"/>
+    <polygon points="452,130 454.24,135.76 460,138 454.24,140.24 452,146 449.76,140.24 444,138 449.76,135.76" fill="#CAAD62" opacity="0.88"/>
+    <polygon points="172,284 173.68,288.32 178,290 173.68,291.68 172,296 170.32,291.68 166,290 170.32,288.32" fill="#FEFBF3" opacity="0.88"/>
+    <polygon points="436,279 437.96,284.04 443,286 437.96,287.96 436,293 434.04,287.96 429,286 434.04,284.04" fill="#FEFBF3" opacity="0.88"/>
+    <rect x="254" y="92" width="24" height="12" rx="3" fill="#CAAD62"/>
+    <path d="M257 104 L257 152 Q236 178 236 208 L236 334 Q236 346 248 346 L284 346 Q296 346 296 334 L296 208 Q296 178 275 152 L275 104 Z" fill="#1D3042" stroke="#CAAD62" stroke-width="2"/>
+    <rect x="240" y="214" width="52" height="86" rx="4" fill="#FEFBF3"/>
+    <rect x="244" y="218" width="44" height="78" rx="2" fill="none" stroke="#CAAD62" stroke-width="1.2"/>
+    <circle cx="266" cy="242" r="9" fill="#365168"/>
+    <text x="266" y="272" text-anchor="middle" font-family="Georgia, serif" font-size="9" font-weight="700" fill="#365168">SUADE</text>
+    <text x="266" y="285" text-anchor="middle" font-family="sans-serif" font-size="7" letter-spacing="1.2" fill="#7A6326">DEMO</text>
+    <path d="M322 182 L374 182 L368 258 Q366 282 348 282 Q330 282 328 258 Z" fill="#A94B5C" stroke="#FEFBF3" stroke-width="1.8"/>
+    <path d="M322 182 L374 182 L373 197 Q348 202 323 197 Z" fill="#FEFBF3"/>
+    <line x1="348" y1="282" x2="348" y2="338" stroke="#FEFBF3" stroke-width="2.2"/>
+    <ellipse cx="348" cy="340" rx="24" ry="5" fill="none" stroke="#FEFBF3" stroke-width="2"/>
+    <text x="300" y="384" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="700" letter-spacing="2.4" fill="#FEFBF3">RASPBERRY GOSE</text>
+    <text x="300" y="406" text-anchor="middle" font-family="sans-serif" font-size="10" letter-spacing="2.5" fill="#CAAD62">21+ · SUADE DEMO</text>
+    
+</svg>

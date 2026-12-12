@@ -1,0 +1,186 @@
+/**
+ * Design System Tokens — Sumber Air Dewa Demo
+ *
+ * Brand primitives extracted directly from assets/logo-sad2.png (1188x1632):
+ *   - Cream background : #FEFBF3
+ *   - Warm sand tint   : #F3EAD5
+ *   - Antique gold     : #CAAD62 (accents & primary actions ONLY)
+ *   - Slate navy       : #365168 (headings & body copy)
+ *
+ * Spacing scale (strict 8px base): 8, 16, 24, 32, 48, 64, 96.
+ * Typography: Cormorant Garamond (headings) + Plus Jakarta Sans (body & UI).
+ *
+ * Verified WCAG AA (>= 4.5:1) real rendered contrast pairs:
+ *   Light theme (default):
+ *     - #1D3042 headings on #FEFBF3   : 13.07:1
+ *     - #365168 body on #FEFBF3       :  8.01:1
+ *     - #365168 body on #F3EAD5       :  6.92:1
+ *     - #465E73 muted on #FEFBF3      :  6.53:1
+ *     - #465E73 muted on #F3EAD5      :  5.64:1
+ *     - #1B2B3A on #CAAD62 primary btn:  6.65:1
+ *     - #1B2B3A on #DFC580 btn hover  :  8.56:1
+ *   Dark theme:
+ *     - #FEFBF3 headings on #1B2B3A   : 13.97:1
+ *     - #FEFBF3 body on #23374A       : 11.83:1
+ *     - #DDD4C1 muted on #1B2B3A      :  9.81:1
+ *     - #DDD4C1 muted on #23374A      :  8.31:1
+ *     - #1B2B3A on #CAAD62 primary btn:  6.65:1
+ *     - #1B2B3A on #DFC580 btn hover  :  8.56:1
+ */
+
+:root {
+	/* Brand primitives extracted from assets/logo-sad2.png */
+	--sad-brand-cream: #FEFBF3;
+	--sad-brand-sand: #F3EAD5;
+	--sad-brand-gold: #CAAD62;
+	--sad-brand-navy: #365168;
+
+	/* Accessible tonal extensions derived from brand primitives */
+	--sad-navy-deep: #1D3042;
+	--sad-navy-night: #1B2B3A;
+	--sad-navy-surface: #23374A;
+	--sad-navy-muted: #465E73;
+	--sad-gold-hover: #DFC580;
+
+	/* Strict 8px spacing scale */
+	--sad-space-1: 8px;
+	--sad-space-2: 16px;
+	--sad-space-3: 24px;
+	--sad-space-4: 32px;
+	--sad-space-6: 48px;
+	--sad-space-8: 64px;
+	--sad-space-12: 96px;
+
+	/* Typography (maximum 2 font families) */
+	--sad-font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+	--sad-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+	/* Unified type scale */
+	--sad-text-display: clamp(2.5rem, 4.4vw, 3.5rem);
+	--sad-text-h2: clamp(1.875rem, 3vw, 2.5rem);
+	--sad-text-h3: clamp(1.375rem, 2vw, 1.625rem);
+	--sad-text-h4: 1.25rem;
+	--sad-text-lead: 1.125rem;
+	--sad-text-body: 1rem;
+	--sad-text-sm: 0.875rem;
+	--sad-text-xs: 0.75rem;
+
+	/* Single container & unified radii (aligned to 8px scale) */
+	--sad-container-max: 1200px;
+	--sad-measure: 65ch;
+	--sad-radius-sm: 8px;
+	--sad-radius-md: 8px;
+	--sad-header-height: 80px;
+
+	/* Light theme (Default — Cream canvas, Navy text, Gold accents & primary CTA only) */
+	--sad-bg: var(--sad-brand-cream);
+	--sad-bg-tinted: var(--sad-brand-sand);
+	--sad-surface: #FFFFFF;
+	--sad-surface-elevated: #FFFDF8;
+	--sad-surface-header: rgba(254, 251, 243, 0.96);
+	--sad-surface-footer: var(--sad-navy-deep);
+
+	--sad-text: var(--sad-brand-navy);
+	--sad-text-strong: var(--sad-navy-deep);
+	--sad-text-muted: var(--sad-navy-muted);
+	--sad-text-inverse: var(--sad-brand-cream);
+
+	/* Gold strictly for accents & primary actions; text labels remain navy */
+	--sad-accent: var(--sad-brand-gold);
+	--sad-accent-hover: var(--sad-gold-hover);
+	--sad-accent-soft: rgba(202, 173, 98, 0.14);
+
+	--sad-border: rgba(54, 81, 104, 0.16);
+	--sad-border-gold: rgba(202, 173, 98, 0.6);
+
+	/* Unified button system: Gold primary everywhere, Outline secondary, Text ghost */
+	--sad-btn-primary-bg: var(--sad-brand-gold);
+	--sad-btn-primary-text: var(--sad-navy-night);
+	--sad-btn-primary-hover: var(--sad-gold-hover);
+
+	--sad-btn-secondary-bg: transparent;
+	--sad-btn-secondary-text: var(--sad-navy-deep);
+	--sad-btn-secondary-border: var(--sad-brand-navy);
+
+	--sad-btn-ghost-text: var(--sad-navy-deep);
+
+	--sad-badge-demo-bg: var(--sad-navy-deep);
+	--sad-badge-demo-text: var(--sad-brand-cream);
+
+	--sad-badge-age-bg: #7A2E35;
+	--sad-badge-age-text: var(--sad-brand-cream);
+
+	--sad-badge-line-bg: var(--sad-brand-sand);
+	--sad-badge-line-text: var(--sad-navy-deep);
+
+	--sad-badge-placeholder-bg: #EDE2C6;
+	--sad-badge-placeholder-text: var(--sad-navy-deep);
+
+	--sad-status-ok-bg: #E6F3EA;
+	--sad-status-ok-text: #1B4D2E;
+	--sad-status-ok-border: #2F7A4D;
+
+	--sad-status-err-bg: #FCECEB;
+	--sad-status-err-text: #7A1F24;
+	--sad-status-err-border: #B4373D;
+
+	--sad-focus-ring: var(--sad-navy-deep);
+	--sad-shadow-card: 0 4px 20px rgba(29, 48, 66, 0.06);
+	--sad-shadow-hover: 0 12px 28px rgba(29, 48, 66, 0.11);
+}
+
+/* Dark theme variant — Navy canvas, Cream text, Gold accents & primary CTA kept */
+html[data-theme="dark"] {
+	--sad-bg: var(--sad-navy-night);
+	--sad-bg-tinted: var(--sad-navy-surface);
+	--sad-surface: #23374A;
+	--sad-surface-elevated: #2A4156;
+	--sad-surface-header: rgba(27, 43, 58, 0.96);
+	--sad-surface-footer: #13202C;
+
+	--sad-text: var(--sad-brand-cream);
+	--sad-text-strong: #FFFFFF;
+	--sad-text-muted: #DDD4C1;
+	--sad-text-inverse: var(--sad-navy-night);
+
+	--sad-accent: var(--sad-brand-gold);
+	--sad-accent-hover: var(--sad-gold-hover);
+	--sad-accent-soft: rgba(202, 173, 98, 0.16);
+
+	--sad-border: rgba(254, 251, 243, 0.16);
+	--sad-border-gold: rgba(202, 173, 98, 0.6);
+
+	--sad-btn-primary-bg: var(--sad-brand-gold);
+	--sad-btn-primary-text: var(--sad-navy-night);
+	--sad-btn-primary-hover: var(--sad-gold-hover);
+
+	--sad-btn-secondary-bg: transparent;
+	--sad-btn-secondary-text: var(--sad-brand-cream);
+	--sad-btn-secondary-border: var(--sad-brand-gold);
+
+	--sad-btn-ghost-text: var(--sad-brand-cream);
+
+	--sad-badge-demo-bg: var(--sad-brand-gold);
+	--sad-badge-demo-text: var(--sad-navy-night);
+
+	--sad-badge-age-bg: #F3C4C7;
+	--sad-badge-age-text: #4A1016;
+
+	--sad-badge-line-bg: #365168;
+	--sad-badge-line-text: var(--sad-brand-cream);
+
+	--sad-badge-placeholder-bg: #365168;
+	--sad-badge-placeholder-text: var(--sad-brand-cream);
+
+	--sad-status-ok-bg: #1B3B2B;
+	--sad-status-ok-text: #D4F3DF;
+	--sad-status-ok-border: #6BC18B;
+
+	--sad-status-err-bg: #461E22;
+	--sad-status-err-text: #FCDCDD;
+	--sad-status-err-border: #E57E83;
+
+	--sad-focus-ring: var(--sad-gold-hover);
+	--sad-shadow-card: 0 6px 24px rgba(7, 13, 19, 0.28);
+	--sad-shadow-hover: 0 14px 32px rgba(7, 13, 19, 0.42);
+}

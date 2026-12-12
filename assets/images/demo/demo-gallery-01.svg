@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="TABANAN · BALI">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEFBF3"/>
+      <stop offset="100%" stop-color="#F3EAD5"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DFC580"/>
+      <stop offset="50%" stop-color="#CAAD62"/>
+      <stop offset="100%" stop-color="#A78942"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect x="18" y="18" width="764" height="564" rx="12" fill="none" stroke="url(#goldGrad)" stroke-width="1.6" opacity="0.82"/>
+  <rect x="25" y="25" width="750" height="550" rx="8" fill="none" stroke="#CAAD62" stroke-width="0.75" opacity="0.45"/>
+  
+    
+        <circle cx="400" cy="185" r="52" fill="#CAAD62" opacity="0.35"/>
+        <circle cx="400" cy="185" r="34" fill="#365168"/>
+        <path d="M60 400 L240 240 L370 350 L520 220 L740 400 Z" fill="#365168" opacity="0.18"/>
+        <path d="M60 430 Q230 370 400 415 T740 400 L740 480 L60 480 Z" fill="#365168" opacity="0.9"/>
+        <path d="M110 450 Q260 422 400 450 T690 450" fill="none" stroke="#CAAD62" stroke-width="1.6"/>
+        <polygon points="180,130 182.8,137.2 190,140 182.8,142.8 180,150 177.2,142.8 170,140 177.2,137.2" fill="#CAAD62" opacity="0.88"/><polygon points="620,141 622.52,147.48 629,150 622.52,152.52 620,159 617.48,152.52 611,150 617.48,147.48" fill="#365168" opacity="0.88"/>
+        
+    <text x="400" y="522" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" letter-spacing="3" fill="#365168">TABANAN · BALI</text>
+    <text x="400" y="550" text-anchor="middle" font-family="sans-serif" font-size="12" letter-spacing="2.4" fill="#7A6326">CONTOH GALERI 01 · DEMO</text>
+    
+</svg>

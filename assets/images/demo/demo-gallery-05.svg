@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="RALLY SPONSORSHIP">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D3042"/>
+      <stop offset="100%" stop-color="#365168"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DFC580"/>
+      <stop offset="50%" stop-color="#CAAD62"/>
+      <stop offset="100%" stop-color="#A78942"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect x="18" y="18" width="764" height="564" rx="12" fill="none" stroke="url(#goldGrad)" stroke-width="1.6" opacity="0.82"/>
+  <rect x="25" y="25" width="750" height="550" rx="8" fill="none" stroke="#CAAD62" stroke-width="0.75" opacity="0.45"/>
+  
+    
+        <path d="M110 355 Q280 285 430 335 T690 275" fill="none" stroke="#CAAD62" stroke-width="3"/>
+        <path d="M110 375 Q280 305 430 355 T690 295" fill="none" stroke="#FEFBF3" stroke-width="1.2" stroke-dasharray="8 8" opacity="0.7"/>
+        <polygon points="320,165 480,165 460,255 300,255" fill="none" stroke="#CAAD62" stroke-width="2.2"/>
+        <rect x="320" y="165" width="40" height="30" fill="#CAAD62" opacity="0.82"/>
+        <rect x="400" y="165" width="40" height="30" fill="#CAAD62" opacity="0.82"/>
+        <rect x="354" y="195" width="40" height="30" fill="#CAAD62" opacity="0.82"/>
+        <rect x="434" y="195" width="34" height="30" fill="#CAAD62" opacity="0.82"/>
+        <rect x="308" y="225" width="40" height="30" fill="#CAAD62" opacity="0.82"/>
+        <rect x="388" y="225" width="40" height="30" fill="#CAAD62" opacity="0.82"/>
+        <line x1="320" y1="150" x2="282" y2="320" stroke="#FEFBF3" stroke-width="3"/>
+        <polygon points="620,140 622.8,147.2 630,150 622.8,152.8 620,160 617.2,152.8 610,150 617.2,147.2" fill="#CAAD62" opacity="0.88"/>
+        
+    <text x="400" y="522" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" letter-spacing="3" fill="#FEFBF3">RALLY SPONSORSHIP</text>
+    <text x="400" y="550" text-anchor="middle" font-family="sans-serif" font-size="12" letter-spacing="2.4" fill="#CAAD62">CONTOH GALERI 05 · DEMO</text>
+    
+</svg>
