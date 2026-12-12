@@ -18,7 +18,7 @@ $sad_base_url   = $sad_is_landing ? '' : trailingslashit( home_url( '/' ) );
 $sad_logo_url   = sad_get_logo_url();
 ?>
 <!DOCTYPE html>
-<html <?php language_attributes(); ?> data-lang="<?php echo esc_attr( SAD_DEFAULT_LANG ); ?>" data-theme="<?php echo esc_attr( SAD_DEFAULT_THEME ); ?>">
+<html <?php language_attributes(); ?> data-theme="<?php echo esc_attr( SAD_DEFAULT_THEME ); ?>">
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -67,20 +67,11 @@ $sad_logo_url   = sad_get_logo_url();
 		</nav>
 
 		<div class="sad-header__controls">
-			<div class="sad-lang-toggle" role="group" aria-label="Language switcher">
-				<button
-					type="button"
-					class="sad-lang-toggle__btn"
-					data-sad-set-lang="id"
-					aria-pressed="true"
-				>ID</button>
-				<button
-					type="button"
-					class="sad-lang-toggle__btn"
-					data-sad-set-lang="en"
-					aria-pressed="false"
-				>EN</button>
-			</div>
+			<?php
+			if ( shortcode_exists( 'language-switcher' ) ) {
+				echo do_shortcode( '[language-switcher]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			}
+			?>
 
 			<button
 				type="button"

@@ -78,10 +78,6 @@ $dots_label      = sad_ui_pair( 'carousel_dots_label' );
 									decoding="async"
 									draggable="false"
 									data-sad-lightbox
-									data-title-id="<?php echo esc_attr( $item['title_id'] ); ?>"
-									data-title-en="<?php echo esc_attr( $item['title_en'] ); ?>"
-									data-caption-id="<?php echo esc_attr( $item['caption_id'] ); ?>"
-									data-caption-en="<?php echo esc_attr( $item['caption_en'] ); ?>"
 								/>
 							</div>
 							<figcaption class="sad-gallery-card__caption">

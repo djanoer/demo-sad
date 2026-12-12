@@ -2,12 +2,15 @@
  * Sumber Air Dewa Demo — Interactive Controller
  *
  * Handles:
- *  1. Bilingual ID / EN switcher (100% UI + attributes + select options)
- *  2. Light / Dark theme switcher with persistence
- *  3. 21+ Age Gate for SUADE content (confirm, decline -> AMDK, lock again)
- *  4. Mobile navigation drawer
- *  5. Contact Form validation + AJAX submission (preserves input on failure)
+ *  1. Light / Dark theme switcher with persistence
+ *  2. 21+ Age Gate for SUADE content (confirm, decline -> AMDK, lock again)
+ *  3. Mobile navigation drawer
+ *  4. Contact Form validation + AJAX submission (preserves input on failure)
+ *  5. Sticky header scrollspy
+ *  6. Back-to-top button
+ *  7. Subtle content-first section reveal
  *
+ * Language switching is handled natively by TranslatePress (/ and /en/).
  * Image lightbox lives in assets/js/lightbox.js and gallery carousel lives in
  * assets/js/gallery-carousel.js.
  */
@@ -16,16 +19,11 @@
 
 	var cfg = window.SAD_CONFIG || {};
 	var keys = cfg.storageKeys || {
-		lang: 'sad_demo_lang',
 		theme: 'sad_demo_theme',
 		age: 'sad_demo_age_verified'
 	};
 
 	var root = document.documentElement;
-
-	function getLang() {
-		return root.getAttribute('data-lang') === 'en' ? 'en' : 'id';
-	}
 
 	function getTheme() {
 		return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -56,53 +54,7 @@
 	}
 
 	/* -------------------------------------------------------------------------
-	 * 1. Language Toggle (ID / EN — FR-06, TC-07)
-	 * ---------------------------------------------------------------------- */
-	function syncBilingualAttributes(lang) {
-		var attrNodes = document.querySelectorAll('[data-sad-attr]');
-		attrNodes.forEach(function (el) {
-			var attrName = el.getAttribute('data-sad-attr');
-			var value = el.getAttribute('data-sad-' + attrName + '-' + lang);
-			if (attrName && value !== null) {
-				el.setAttribute(attrName, value);
-			}
-		});
-
-		var selectOptions = document.querySelectorAll('option[data-label-id][data-label-en]');
-		selectOptions.forEach(function (opt) {
-			opt.textContent = opt.getAttribute('data-label-' + lang) || opt.textContent;
-		});
-
-		var langBtns = document.querySelectorAll('[data-sad-set-lang]');
-		langBtns.forEach(function (btn) {
-			var targetLang = btn.getAttribute('data-sad-set-lang');
-			btn.setAttribute('aria-pressed', targetLang === lang ? 'true' : 'false');
-		});
-
-		// Refresh form status message if visible.
-		if (lastFormMessage) {
-			renderFormStatus(lastFormMessage.ok, lastFormMessage.id, lastFormMessage.en);
-		}
-
-		document.dispatchEvent(new CustomEvent('sad:langchange', { detail: { lang: lang } }));
-	}
-
-	function setLanguage(lang) {
-		var clean = lang === 'en' ? 'en' : 'id';
-		root.setAttribute('data-lang', clean);
-		root.setAttribute('lang', clean);
-		safeStorageSet(window.localStorage, keys.lang, clean);
-		syncBilingualAttributes(clean);
-	}
-
-	document.querySelectorAll('[data-sad-set-lang]').forEach(function (btn) {
-		btn.addEventListener('click', function () {
-			setLanguage(btn.getAttribute('data-sad-set-lang'));
-		});
-	});
-
-	/* -------------------------------------------------------------------------
-	 * 2. Light / Dark Theme Toggle (FR-19, TC-20)
+	 * 1. Light / Dark Theme Toggle (FR-19, TC-20)
 	 * ---------------------------------------------------------------------- */
 	function syncThemeButtons(theme) {
 		document.querySelectorAll('[data-sad-theme-toggle]').forEach(function (btn) {
@@ -124,7 +76,7 @@
 	});
 
 	/* -------------------------------------------------------------------------
-	 * 3. 21+ Age Gate for SUADE Content (FR-05, TC-05, TC-06)
+	 * 2. 21+ Age Gate for SUADE Content (FR-05, TC-05, TC-06)
 	 * ---------------------------------------------------------------------- */
 	var agePanels = document.querySelectorAll('[data-sad-age-gate-panel]');
 	var protectedBlocks = document.querySelectorAll('[data-sad-suade-protected]');
@@ -166,7 +118,7 @@
 			}
 			var amdkSection = document.getElementById('amdk-products');
 			if (amdkSection) {
-				amdkSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+				amdkSection.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
 			}
 		});
 	});
@@ -185,7 +137,7 @@
 	});
 
 	/* -------------------------------------------------------------------------
-	 * 4. Mobile Navigation Drawer
+	 * 3. Mobile Navigation Drawer
 	 * ---------------------------------------------------------------------- */
 	var menuToggle = document.querySelector('[data-sad-menu-toggle]');
 	var primaryNav = document.getElementById('sad-primary-nav');
@@ -219,23 +171,21 @@
 	}
 
 	/* -------------------------------------------------------------------------
-	 * 5. Contact Form Submission (FR-13, TC-14)
+	 * 4. Contact Form Submission (FR-13, TC-14)
 	 * Preserves visitor inputs whenever validation or mail delivery fails.
 	 * ---------------------------------------------------------------------- */
 	var contactForm = document.getElementById('sad-contact-form');
 	var formStatus = document.getElementById('sad-form-status');
 	var submitBtn = contactForm ? contactForm.querySelector('[data-sad-submit-btn]') : null;
-	var lastFormMessage = null;
 
-	function renderFormStatus(ok, msgId, msgEn) {
+	function renderFormStatus(ok, message) {
 		if (!formStatus) {
 			return;
 		}
-		lastFormMessage = { ok: ok, id: msgId, en: msgEn };
 		formStatus.hidden = false;
 		formStatus.className = 'sad-form__status ' + (ok ? 'sad-form__status--ok' : 'sad-form__status--err');
 		formStatus.setAttribute('role', ok ? 'status' : 'alert');
-		formStatus.textContent = getLang() === 'en' ? msgEn : msgId;
+		formStatus.textContent = message;
 	}
 
 	if (contactForm && submitBtn) {
@@ -248,21 +198,12 @@
 			var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 			var msgs = cfg.messages || {};
-			var reqMsg = msgs.required || {
-				id: 'Harap lengkapi nama, alamat email yang valid, dan pesan Anda.',
-				en: 'Please enter your name, a valid email address, and your message.'
-			};
-			var failMsg = msgs.sendFail || {
-				id: 'Maaf, pengiriman pesan gagal saat ini. Isi formulir Anda tetap tersimpan di layar.',
-				en: 'Sorry, message delivery failed right now. Your form input has been kept on screen.'
-			};
-			var okMsg = msgs.sendOk || {
-				id: 'Terima kasih! Pesan demo Anda berhasil dikirim.',
-				en: 'Thank you! Your demo message was sent successfully.'
-			};
+			var reqMsg = msgs.required || 'Harap lengkapi nama, alamat email yang valid, dan pesan Anda.';
+			var failMsg = msgs.sendFail || 'Maaf, pengiriman pesan gagal saat ini. Isi formulir Anda tetap tersimpan di layar.';
+			var okMsg = msgs.sendOk || 'Terima kasih! Pesan demo Anda berhasil dikirim.';
 
 			if (!nameVal || !emailPattern.test(emailVal) || !msgVal) {
-				renderFormStatus(false, reqMsg.id, reqMsg.en);
+				renderFormStatus(false, reqMsg);
 				return;
 			}
 
@@ -271,10 +212,11 @@
 			var formData = new FormData(contactForm);
 			formData.append('action', cfg.action || 'sad_submit_contact');
 			formData.append('nonce', cfg.nonce || '');
+			formData.append('lang', root.getAttribute('lang') || 'id');
 
 			if (!cfg.ajaxUrl) {
 				submitBtn.disabled = false;
-				renderFormStatus(false, failMsg.id, failMsg.en);
+				renderFormStatus(false, failMsg);
 				return;
 			}
 
@@ -291,24 +233,16 @@
 				.then(function (result) {
 					var data = (result.payload && result.payload.data) || {};
 					if (result.httpOk && result.payload && result.payload.success) {
-						renderFormStatus(
-							true,
-							data.message_id || okMsg.id,
-							data.message_en || okMsg.en
-						);
+						renderFormStatus(true, data.message || okMsg);
 						contactForm.reset();
 					} else {
 						// Failure path: keep all form inputs intact on screen!
-						renderFormStatus(
-							false,
-							data.message_id || failMsg.id,
-							data.message_en || failMsg.en
-						);
+						renderFormStatus(false, data.message || failMsg);
 					}
 				})
 				.catch(function () {
 					// Network failure: keep all form inputs intact on screen!
-					renderFormStatus(false, failMsg.id, failMsg.en);
+					renderFormStatus(false, failMsg);
 				})
 				.finally(function () {
 					submitBtn.disabled = false;
@@ -317,7 +251,7 @@
 	}
 
 	/* -------------------------------------------------------------------------
-	 * 6. Sticky Header Scrollspy (highlights active section in view)
+	 * 5. Sticky Header Scrollspy (highlights active section in view)
 	 * ---------------------------------------------------------------------- */
 	var reducedMotionQuery = window.matchMedia
 		? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -367,7 +301,6 @@
 				}
 			}
 
-			// Highlight last section if scrolled to very bottom of page.
 			if (window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24) {
 				currentId = trackedSections[trackedSections.length - 1].id;
 			}
@@ -389,7 +322,7 @@
 	}
 
 	/* -------------------------------------------------------------------------
-	 * 7. Back-to-Top Button (appears after scrolling past hero)
+	 * 6. Back-to-Top Button (appears after scrolling past hero)
 	 * ---------------------------------------------------------------------- */
 	var backToTopBtn = document.getElementById('sad-back-to-top');
 	var heroSection = document.getElementById('hero');
@@ -427,7 +360,7 @@
 	}
 
 	/* -------------------------------------------------------------------------
-	 * 8. Subtle Content-First Section Reveal (never hides content)
+	 * 7. Subtle Content-First Section Reveal (never hides content)
 	 * ---------------------------------------------------------------------- */
 	if (!prefersReducedMotion() && 'IntersectionObserver' in window) {
 		var revealSections = document.querySelectorAll('.sad-section:not(.sad-hero)');
@@ -455,6 +388,5 @@
 	/* -------------------------------------------------------------------------
 	 * Initial synchronization on DOM ready
 	 * ---------------------------------------------------------------------- */
-	syncBilingualAttributes(getLang());
 	syncThemeButtons(getTheme());
 })();

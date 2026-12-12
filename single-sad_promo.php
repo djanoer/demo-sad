@@ -16,7 +16,7 @@ get_header();
 if ( have_posts() ) :
 	the_post();
 	$post_id    = get_the_ID();
-	$title_id   = get_the_title( $post_id );
+	$title_id   = (string) get_post_field( 'post_title', $post_id );
 	$title_en   = (string) get_post_meta( $post_id, '_sad_title_en', true );
 	$title_en   = '' !== trim( $title_en ) ? $title_en : $title_id;
 	$tag_id     = (string) get_post_meta( $post_id, '_sad_promo_tag_id', true );
@@ -58,10 +58,6 @@ if ( have_posts() ) :
 						width="800"
 						height="480"
 						data-sad-lightbox
-						data-title-id="<?php echo esc_attr( $title_id ); ?>"
-						data-title-en="<?php echo esc_attr( $title_en ); ?>"
-						data-caption-id="<?php echo esc_attr( $desc_id ); ?>"
-						data-caption-en="<?php echo esc_attr( $desc_en ); ?>"
 					/>
 				</figure>
 

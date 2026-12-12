@@ -46,10 +46,6 @@ $sad_promos = sad_get_promo_items();
 							loading="lazy"
 							decoding="async"
 							data-sad-lightbox
-							data-title-id="<?php echo esc_attr( $promo['title_id'] ); ?>"
-							data-title-en="<?php echo esc_attr( $promo['title_en'] ); ?>"
-							data-caption-id="<?php echo esc_attr( $promo['summary_id'] ); ?>"
-							data-caption-en="<?php echo esc_attr( $promo['summary_en'] ); ?>"
 						/>
 					</div>
 					<div class="sad-promo-card__body">

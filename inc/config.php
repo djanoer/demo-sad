@@ -13,17 +13,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SAD_THEME_VERSION', '1.0.0' );
+define( 'SAD_THEME_VERSION', '1.0.3' );
 define( 'SAD_TEXT_DOMAIN', 'sumber-air-dewa' );
 
-// Localization & appearance defaults (PRD Q7, FR-06, FR-19).
-define( 'SAD_DEFAULT_LANG', 'id' );
+// Appearance & compliance defaults (language handled by TranslatePress).
 define( 'SAD_DEFAULT_THEME', 'light' );
 define( 'SAD_MIN_DRINKING_AGE', 21 );
 define( 'SAD_GALLERY_AUTOPLAY_MS', 5000 );
 
-// Client-side storage / cookie keys.
-define( 'SAD_STORAGE_LANG', 'sad_demo_lang' );
+// Client-side storage keys.
 define( 'SAD_STORAGE_THEME', 'sad_demo_theme' );
 define( 'SAD_STORAGE_AGE', 'sad_demo_age_verified' );
 
@@ -91,15 +89,6 @@ function sad_get_design_tokens() {
 }
 
 /**
- * Returns supported language codes.
- *
- * @return string[]
- */
-function sad_get_supported_langs() {
-	return array( 'id', 'en' );
-}
-
-/**
  * Returns supported theme modes.
  *
  * @return string[]
@@ -117,8 +106,8 @@ function sad_get_nav_items() {
 	return array(
 		array(
 			'id'       => 'story',
-			'label_id' => 'Cerita Kami',
-			'label_en' => 'Our Story',
+			'label_id' => 'Tentang',
+			'label_en' => 'About',
 		),
 		array(
 			'id'       => 'profile',
@@ -137,8 +126,8 @@ function sad_get_nav_items() {
 		),
 		array(
 			'id'       => 'promo',
-			'label_id' => 'Promo & Berita',
-			'label_en' => 'Promo & News',
+			'label_id' => 'Berita',
+			'label_en' => 'News',
 		),
 		array(
 			'id'       => 'credibility',

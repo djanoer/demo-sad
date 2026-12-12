@@ -59,16 +59,12 @@ $sad_suade_list = sad_get_products_by_line( SAD_LINE_SUADE );
 							<span class="sad-badge sad-badge--demo"><?php sad_e( 'badge_demo' ); ?></span>
 							<img
 								src="<?php echo esc_url( $product['image_url'] ); ?>"
-								alt="<?php echo esc_attr( $product['title_id'] . ' (DEMO)' ); ?>"
+								<?php echo sad_bi_attr( 'alt', $product['title_id'] . ' (DEMO)', $product['title_en'] . ' (DEMO)' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 								width="600"
 								height="450"
 								loading="lazy"
 								decoding="async"
 								data-sad-lightbox
-								data-title-id="<?php echo esc_attr( $product['title_id'] ); ?>"
-								data-title-en="<?php echo esc_attr( $product['title_en'] ); ?>"
-								data-caption-id="<?php echo esc_attr( $product['summary_id'] ); ?>"
-								data-caption-en="<?php echo esc_attr( $product['summary_en'] ); ?>"
 							/>
 						</div>
 						<div class="sad-product-card__body">
@@ -146,16 +142,12 @@ $sad_suade_list = sad_get_products_by_line( SAD_LINE_SUADE );
 								<span class="sad-badge sad-badge--age sad-badge--corner"><?php sad_e( 'badge_21_plus' ); ?></span>
 								<img
 									src="<?php echo esc_url( $product['image_url'] ); ?>"
-									alt="<?php echo esc_attr( $product['title_id'] . ' (DEMO)' ); ?>"
+									<?php echo sad_bi_attr( 'alt', $product['title_id'] . ' (DEMO)', $product['title_en'] . ' (DEMO)' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 									width="600"
 									height="450"
 									loading="lazy"
 									decoding="async"
 									data-sad-lightbox
-									data-title-id="<?php echo esc_attr( $product['title_id'] ); ?>"
-									data-title-en="<?php echo esc_attr( $product['title_en'] ); ?>"
-									data-caption-id="<?php echo esc_attr( $product['summary_id'] ); ?>"
-									data-caption-en="<?php echo esc_attr( $product['summary_en'] ); ?>"
 								/>
 							</div>
 							<div class="sad-product-card__body">

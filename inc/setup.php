@@ -43,6 +43,14 @@ function sad_enqueue_assets() {
 		null
 	);
 
+	// Distinct numeral-only subset (U+0030-0039): IBM Plex Sans Regular 400 ONLY (flagged + base-bar "1", never bold).
+	wp_enqueue_style(
+		'sad-numerals-font',
+		'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400&text=0123456789&display=swap',
+		array(),
+		null
+	);
+
 	wp_enqueue_style(
 		'sad-tokens',
 		$theme_uri . 'assets/css/tokens.css',
@@ -85,24 +93,22 @@ function sad_enqueue_assets() {
 		'sad-main',
 		'SAD_CONFIG',
 		array(
-			'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
-			'action'       => SAD_CONTACT_ACTION,
-			'nonce'        => wp_create_nonce( SAD_CONTACT_NONCE ),
-			'defaultLang'       => SAD_DEFAULT_LANG,
+			'ajaxUrl'           => admin_url( 'admin-ajax.php' ),
+			'action'            => SAD_CONTACT_ACTION,
+			'nonce'             => wp_create_nonce( SAD_CONTACT_NONCE ),
 			'defaultTheme'      => SAD_DEFAULT_THEME,
 			'minAge'            => SAD_MIN_DRINKING_AGE,
 			'galleryAutoplayMs' => SAD_GALLERY_AUTOPLAY_MS,
-			'storageKeys'  => array(
-				'lang'  => SAD_STORAGE_LANG,
+			'storageKeys'       => array(
 				'theme' => SAD_STORAGE_THEME,
 				'age'   => SAD_STORAGE_AGE,
 			),
-			'messages'     => array(
-				'required' => sad_ui_pair( 'form_err_required' ),
-				'sendFail' => sad_ui_pair( 'form_err_send' ),
-				'sendOk'   => sad_ui_pair( 'form_ok_send' ),
-				'sending'  => sad_ui_pair( 'form_sending' ),
-				'submit'   => sad_ui_pair( 'form_submit' ),
+			'messages'          => array(
+				'required' => sad_ui_text( 'form_err_required' ),
+				'sendFail' => sad_ui_text( 'form_err_send' ),
+				'sendOk'   => sad_ui_text( 'form_ok_send' ),
+				'sending'  => sad_ui_text( 'form_sending' ),
+				'submit'   => sad_ui_text( 'form_submit' ),
 			),
 		)
 	);
@@ -131,8 +137,8 @@ function sad_resource_hints( $urls, $relation_type ) {
 add_filter( 'wp_resource_hints', 'sad_resource_hints', 10, 2 );
 
 /**
- * Outputs an inline early-boot script in <head> to restore saved theme and language
- * before CSS paints, preventing any flash of wrong theme/language.
+ * Outputs an inline early-boot script in <head> to restore saved light/dark theme
+ * before CSS paints, preventing any flash of wrong theme.
  *
  * @return void
  */
@@ -141,20 +147,12 @@ function sad_print_early_boot_script() {
 	<script>
 	(function() {
 		var root = document.documentElement;
-		var params = new URLSearchParams(window.location.search);
-		var urlLang = params.get('lang');
-		var savedLang = null;
 		var savedTheme = null;
 		try {
-			savedLang = window.localStorage.getItem('<?php echo esc_js( SAD_STORAGE_LANG ); ?>');
 			savedTheme = window.localStorage.getItem('<?php echo esc_js( SAD_STORAGE_THEME ); ?>');
 		} catch (e) {}
 
-		var lang = (urlLang === 'id' || urlLang === 'en') ? urlLang : ((savedLang === 'id' || savedLang === 'en') ? savedLang : '<?php echo esc_js( SAD_DEFAULT_LANG ); ?>');
 		var theme = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : '<?php echo esc_js( SAD_DEFAULT_THEME ); ?>';
-
-		root.setAttribute('data-lang', lang);
-		root.setAttribute('lang', lang);
 		root.setAttribute('data-theme', theme);
 	})();
 	</script>

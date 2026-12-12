@@ -172,15 +172,9 @@ $msg_ph         = sad_ui_pair( 'form_message_ph' );
 							$t_suad = sad_ui_pair( 'form_topic_suade' );
 							$t_gen  = sad_ui_pair( 'form_topic_general' );
 							?>
-							<option value="amdk" data-label-id="<?php echo esc_attr( $t_amdk['id'] ); ?>" data-label-en="<?php echo esc_attr( $t_amdk['en'] ); ?>">
-								<?php echo esc_html( $t_amdk['id'] ); ?>
-							</option>
-							<option value="suade" data-label-id="<?php echo esc_attr( $t_suad['id'] ); ?>" data-label-en="<?php echo esc_attr( $t_suad['en'] ); ?>">
-								<?php echo esc_html( $t_suad['id'] ); ?>
-							</option>
-							<option value="general" data-label-id="<?php echo esc_attr( $t_gen['id'] ); ?>" data-label-en="<?php echo esc_attr( $t_gen['en'] ); ?>">
-								<?php echo esc_html( $t_gen['id'] ); ?>
-							</option>
+							<option value="amdk"><?php echo esc_html( $t_amdk['id'] ); ?></option>
+							<option value="suade"><?php echo esc_html( $t_suad['id'] ); ?></option>
+							<option value="general"><?php echo esc_html( $t_gen['id'] ); ?></option>
 						</select>
 					</div>
 

@@ -5,8 +5,8 @@
  *  - Accessible 5-second autoplay (WCAG 2.2.2 Level A)
  *  - Real <button> Pause/Play control first in carousel tab order (no aria-pressed;
  *    bilingual label switches dynamically between Pause and Resume states)
- *  - Pauses on pointer hover AND when keyboard focus enters, staying paused until
- *    the user explicitly presses Resume
+ *  - Pauses on pointer hover (pointerenter/mouseenter/pointermove) AND when
+ *    keyboard focus enters (focusin), staying paused until the user presses Play
  *  - No autoplay at all under prefers-reduced-motion: reduce
  *  - Touch swipe + mouse drag scrolling, arrow buttons, dot indicators, and
  *    keyboard Left/Right navigation
@@ -14,360 +14,411 @@
 (function () {
 	'use strict';
 
-	var carousels = document.querySelectorAll('[data-sad-gallery-carousel]');
-	if (!carousels.length) {
-		return;
-	}
-
-	var cfg = window.SAD_CONFIG || {};
-	var AUTOPLAY_MS = typeof cfg.galleryAutoplayMs === 'number' && cfg.galleryAutoplayMs > 0
-		? cfg.galleryAutoplayMs
-		: 5000;
-
-	var reducedMotionQuery = window.matchMedia
-		? window.matchMedia('(prefers-reduced-motion: reduce)')
-		: null;
-
-	function prefersReducedMotion() {
-		return !!(reducedMotionQuery && reducedMotionQuery.matches);
-	}
-
-	carousels.forEach(function (carousel) {
-		var viewport = carousel.querySelector('[data-sad-carousel-viewport]');
-		var slides = Array.prototype.slice.call(
-			carousel.querySelectorAll('[data-sad-carousel-slide]')
-		);
-		var prevBtn = carousel.querySelector('[data-sad-carousel-prev]');
-		var nextBtn = carousel.querySelector('[data-sad-carousel-next]');
-		var dots = Array.prototype.slice.call(
-			carousel.querySelectorAll('[data-sad-carousel-dot]')
-		);
-		var autoplayBtn = carousel.querySelector('[data-sad-carousel-autoplay]');
-		var pauseLabel = carousel.querySelector('[data-sad-autoplay-pause-label]');
-		var resumeLabel = carousel.querySelector('[data-sad-autoplay-resume-label]');
-		var autoplayIcon = carousel.querySelector('[data-sad-autoplay-icon]');
-
-		if (!viewport || !slides.length) {
+	function initGalleryCarousels() {
+		var carousels = document.querySelectorAll('[data-sad-gallery-carousel]');
+		if (!carousels.length) {
 			return;
 		}
 
-		var activeIndex = 0;
-		var scrollTimer = null;
-		var isSyncingProgrammatically = false;
-		var autoplayTimer = null;
-		var isPlaying = false;
-		var pointerDownOnToggle = false;
+		var cfg = window.SAD_CONFIG || {};
+		var parsedMs = Number(cfg.galleryAutoplayMs);
+		var AUTOPLAY_MS = parsedMs > 0 ? parsedMs : 5000;
 
-		function getScrollBehavior() {
-			return prefersReducedMotion() ? 'auto' : 'smooth';
+		var reducedMotionQuery = window.matchMedia
+			? window.matchMedia('(prefers-reduced-motion: reduce)')
+			: null;
+
+		function prefersReducedMotion() {
+			return !!(reducedMotionQuery && reducedMotionQuery.matches);
 		}
 
-		function getMaxScrollLeft() {
-			return Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-		}
+		carousels.forEach(function (carousel) {
+			if (carousel.getAttribute('data-sad-carousel-init') === '1') {
+				return;
+			}
+			carousel.setAttribute('data-sad-carousel-init', '1');
 
-		function updateUI(index) {
-			activeIndex = Math.max(0, Math.min(slides.length - 1, index));
+			var viewport = carousel.querySelector('[data-sad-carousel-viewport]');
+			var slides = Array.prototype.slice.call(
+				carousel.querySelectorAll('[data-sad-carousel-slide]')
+			);
+			var prevBtn = carousel.querySelector('[data-sad-carousel-prev]');
+			var nextBtn = carousel.querySelector('[data-sad-carousel-next]');
+			var dots = Array.prototype.slice.call(
+				carousel.querySelectorAll('[data-sad-carousel-dot]')
+			);
+			var autoplayBtn = carousel.querySelector('[data-sad-carousel-autoplay]');
+			var pauseLabel = carousel.querySelector('[data-sad-autoplay-pause-label]');
+			var resumeLabel = carousel.querySelector('[data-sad-autoplay-resume-label]');
+			var autoplayIcon = carousel.querySelector('[data-sad-autoplay-icon]');
+			var controlsBar = carousel.querySelector('.sad-carousel__controls');
+
+			if (!viewport || !slides.length) {
+				return;
+			}
+
+			var activeIndex = 0;
+			var scrollTimer = null;
+			var isSyncingProgrammatically = false;
+			var autoplayTimer = null;
+			var isPlaying = false;
+			var pointerDownOnToggle = false;
+			var isPointerInsideGallery = false;
+
+			function isOnAutoplayBtn(target) {
+				return !!(autoplayBtn && target && (target === autoplayBtn || autoplayBtn.contains(target)));
+			}
+
+			function getScrollBehavior() {
+				return prefersReducedMotion() ? 'auto' : 'smooth';
+			}
+
+			function getMaxScrollLeft() {
+				return Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+			}
+
+			function updateUI(index) {
+				activeIndex = Math.max(0, Math.min(slides.length - 1, index));
+
+				dots.forEach(function (dot, i) {
+					var isCurrent = i === activeIndex;
+					dot.classList.toggle('is-active', isCurrent);
+					dot.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+					dot.setAttribute('aria-current', isCurrent ? 'true' : 'false');
+				});
+
+				slides.forEach(function (slide, i) {
+					slide.classList.toggle('is-active-slide', i === activeIndex);
+				});
+
+				if (prevBtn) {
+					prevBtn.disabled = activeIndex <= 0;
+				}
+				if (nextBtn) {
+					nextBtn.disabled = activeIndex >= slides.length - 1;
+				}
+			}
+
+			function goToSlide(index) {
+				var clamped = Math.max(0, Math.min(slides.length - 1, index));
+				var targetSlide = slides[clamped];
+				if (!targetSlide) {
+					return;
+				}
+
+				updateUI(clamped);
+
+				var targetLeft = Math.min(targetSlide.offsetLeft, getMaxScrollLeft());
+				isSyncingProgrammatically = true;
+				viewport.scrollTo({
+					left: targetLeft,
+					behavior: getScrollBehavior()
+				});
+
+				window.clearTimeout(scrollTimer);
+				scrollTimer = window.setTimeout(function () {
+					isSyncingProgrammatically = false;
+				}, 350);
+			}
+
+			function findClosestByOffset(scrollPos) {
+				var nearest = 0;
+				var minDiff = Infinity;
+				slides.forEach(function (slide, i) {
+					var diff = Math.abs(slide.offsetLeft - scrollPos);
+					if (diff < minDiff) {
+						minDiff = diff;
+						nearest = i;
+					}
+				});
+				return nearest;
+			}
+
+			function findNearestSlideIndex() {
+				var currentLeft = viewport.scrollLeft;
+				var maxLeft = getMaxScrollLeft();
+				if (maxLeft > 0 && currentLeft >= maxLeft - 4) {
+					return activeIndex >= slides.length - 1 ? slides.length - 1 : findClosestByOffset(currentLeft);
+				}
+				return findClosestByOffset(currentLeft);
+			}
+
+			/* -----------------------------------------------------------------
+			 * Accessible Autoplay (WCAG 2.2.2 Level A)
+			 * -------------------------------------------------------------- */
+			function syncAutoplayButton() {
+				carousel.setAttribute('data-sad-autoplay-state', isPlaying ? 'playing' : 'paused');
+				if (!autoplayBtn) {
+					return;
+				}
+				if (pauseLabel) {
+					pauseLabel.hidden = !isPlaying;
+				}
+				if (resumeLabel) {
+					resumeLabel.hidden = isPlaying;
+				}
+				if (autoplayIcon) {
+					autoplayIcon.innerHTML = isPlaying ? '&#10074;&#10074;' : '&#9654;';
+				}
+				autoplayBtn.disabled = prefersReducedMotion();
+			}
+
+			function pauseAutoplay() {
+				if (autoplayTimer) {
+					window.clearInterval(autoplayTimer);
+					autoplayTimer = null;
+				}
+				isPlaying = false;
+				syncAutoplayButton();
+			}
+
+			function startAutoplay() {
+				if (prefersReducedMotion() || slides.length < 2) {
+					pauseAutoplay();
+					return;
+				}
+				if (autoplayTimer) {
+					window.clearInterval(autoplayTimer);
+				}
+				isPlaying = true;
+				syncAutoplayButton();
+
+				autoplayTimer = window.setInterval(function () {
+					var lightbox = document.getElementById('sad-lightbox');
+					if (lightbox && !lightbox.hidden) {
+						pauseAutoplay();
+						return;
+					}
+					var nextIdx = (activeIndex + 1) % slides.length;
+					goToSlide(nextIdx);
+				}, AUTOPLAY_MS);
+			}
+
+			if (autoplayBtn) {
+				var markTogglePointerDown = function () {
+					pointerDownOnToggle = true;
+				};
+				autoplayBtn.addEventListener('pointerdown', markTogglePointerDown);
+				autoplayBtn.addEventListener('mousedown', markTogglePointerDown);
+
+				var clearTogglePointerDown = function () {
+					pointerDownOnToggle = false;
+				};
+				window.addEventListener('pointerup', clearTogglePointerDown);
+				window.addEventListener('mouseup', clearTogglePointerDown);
+
+				autoplayBtn.addEventListener('click', function () {
+					pointerDownOnToggle = false;
+					if (isPlaying) {
+						pauseAutoplay();
+					} else {
+						startAutoplay();
+					}
+				});
+			}
+
+			// Hover over the gallery (carousel, viewport, or controls) pauses autoplay
+			// and stays paused until the user explicitly presses Play.
+			function handleGalleryHover(ev) {
+				if (isOnAutoplayBtn(ev.target)) {
+					return;
+				}
+				isPointerInsideGallery = true;
+				if (isPlaying) {
+					pauseAutoplay();
+				}
+			}
+
+			function handleGalleryMove(ev) {
+				if (isPointerInsideGallery || isOnAutoplayBtn(ev.target)) {
+					return;
+				}
+				isPointerInsideGallery = true;
+				if (isPlaying) {
+					pauseAutoplay();
+				}
+			}
+
+			function handleGalleryLeave() {
+				isPointerInsideGallery = false;
+			}
+
+			carousel.addEventListener('pointerenter', handleGalleryHover);
+			carousel.addEventListener('mouseenter', handleGalleryHover);
+			carousel.addEventListener('pointermove', handleGalleryMove, { passive: true });
+			carousel.addEventListener('pointerleave', handleGalleryLeave);
+			carousel.addEventListener('mouseleave', handleGalleryLeave);
+
+			viewport.addEventListener('pointerenter', handleGalleryHover);
+			viewport.addEventListener('mouseenter', handleGalleryHover);
+			if (controlsBar) {
+				controlsBar.addEventListener('pointerenter', handleGalleryHover);
+				controlsBar.addEventListener('mouseenter', handleGalleryHover);
+			}
+
+			// Keyboard focus entering anywhere inside the carousel pauses autoplay
+			// and stays paused until the user explicitly presses Play.
+			carousel.addEventListener('focusin', function (ev) {
+				if (isOnAutoplayBtn(ev.target) && pointerDownOnToggle) {
+					return;
+				}
+				if (isPlaying) {
+					pauseAutoplay();
+				}
+			});
+
+			// Respect dynamic changes to prefers-reduced-motion.
+			if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
+				reducedMotionQuery.addEventListener('change', function () {
+					if (prefersReducedMotion()) {
+						pauseAutoplay();
+					} else {
+						syncAutoplayButton();
+					}
+				});
+			}
+
+			/* -----------------------------------------------------------------
+			 * Controls, Keyboard & Drag Interactions
+			 * -------------------------------------------------------------- */
+			if (prevBtn) {
+				prevBtn.addEventListener('click', function () {
+					pauseAutoplay();
+					goToSlide(activeIndex - 1);
+				});
+			}
+
+			if (nextBtn) {
+				nextBtn.addEventListener('click', function () {
+					pauseAutoplay();
+					goToSlide(activeIndex + 1);
+				});
+			}
 
 			dots.forEach(function (dot, i) {
-				var isCurrent = i === activeIndex;
-				dot.classList.toggle('is-active', isCurrent);
-				dot.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
-				dot.setAttribute('aria-current', isCurrent ? 'true' : 'false');
+				dot.addEventListener('click', function () {
+					pauseAutoplay();
+					goToSlide(i);
+				});
 			});
 
-			slides.forEach(function (slide, i) {
-				slide.classList.toggle('is-active-slide', i === activeIndex);
-			});
-
-			if (prevBtn) {
-				prevBtn.disabled = activeIndex <= 0;
-			}
-			if (nextBtn) {
-				nextBtn.disabled = activeIndex >= slides.length - 1;
-			}
-		}
-
-		function goToSlide(index) {
-			var clamped = Math.max(0, Math.min(slides.length - 1, index));
-			var targetSlide = slides[clamped];
-			if (!targetSlide) {
-				return;
-			}
-
-			updateUI(clamped);
-
-			var targetLeft = Math.min(targetSlide.offsetLeft, getMaxScrollLeft());
-			isSyncingProgrammatically = true;
-			viewport.scrollTo({
-				left: targetLeft,
-				behavior: getScrollBehavior()
-			});
-
-			window.clearTimeout(scrollTimer);
-			scrollTimer = window.setTimeout(function () {
-				isSyncingProgrammatically = false;
-			}, 350);
-		}
-
-		function findClosestByOffset(scrollPos) {
-			var nearest = 0;
-			var minDiff = Infinity;
-			slides.forEach(function (slide, i) {
-				var diff = Math.abs(slide.offsetLeft - scrollPos);
-				if (diff < minDiff) {
-					minDiff = diff;
-					nearest = i;
-				}
-			});
-			return nearest;
-		}
-
-		function findNearestSlideIndex() {
-			var currentLeft = viewport.scrollLeft;
-			var maxLeft = getMaxScrollLeft();
-			if (maxLeft > 0 && currentLeft >= maxLeft - 4) {
-				return activeIndex >= slides.length - 1 ? slides.length - 1 : findClosestByOffset(currentLeft);
-			}
-			return findClosestByOffset(currentLeft);
-		}
-
-		/* ---------------------------------------------------------------------
-		 * Accessible Autoplay (WCAG 2.2.2 Level A)
-		 * ------------------------------------------------------------------ */
-		function syncAutoplayButton() {
-			if (!autoplayBtn) {
-				return;
-			}
-			if (pauseLabel) {
-				pauseLabel.hidden = !isPlaying;
-			}
-			if (resumeLabel) {
-				resumeLabel.hidden = isPlaying;
-			}
-			if (autoplayIcon) {
-				autoplayIcon.innerHTML = isPlaying ? '&#10074;&#10074;' : '&#9654;';
-			}
-			autoplayBtn.disabled = prefersReducedMotion();
-		}
-
-		function pauseAutoplay() {
-			if (autoplayTimer) {
-				window.clearInterval(autoplayTimer);
-				autoplayTimer = null;
-			}
-			isPlaying = false;
-			syncAutoplayButton();
-		}
-
-		function startAutoplay() {
-			if (prefersReducedMotion() || slides.length < 2) {
-				pauseAutoplay();
-				return;
-			}
-			if (autoplayTimer) {
-				window.clearInterval(autoplayTimer);
-			}
-			isPlaying = true;
-			syncAutoplayButton();
-
-			autoplayTimer = window.setInterval(function () {
+			carousel.addEventListener('keydown', function (ev) {
 				var lightbox = document.getElementById('sad-lightbox');
 				if (lightbox && !lightbox.hidden) {
-					pauseAutoplay();
 					return;
 				}
-				var nextIdx = (activeIndex + 1) % slides.length;
-				goToSlide(nextIdx);
-			}, AUTOPLAY_MS);
-		}
-
-		if (autoplayBtn) {
-			autoplayBtn.addEventListener('mousedown', function () {
-				pointerDownOnToggle = true;
-			});
-
-			autoplayBtn.addEventListener('click', function () {
-				pointerDownOnToggle = false;
-				if (isPlaying) {
+				if (ev.key === 'ArrowLeft') {
+					ev.preventDefault();
 					pauseAutoplay();
-				} else {
-					startAutoplay();
+					goToSlide(activeIndex - 1);
+				} else if (ev.key === 'ArrowRight') {
+					ev.preventDefault();
+					pauseAutoplay();
+					goToSlide(activeIndex + 1);
 				}
 			});
-		}
 
-		// Hover on gallery viewport/controls pauses autoplay and stays paused until Play is pressed.
-		viewport.addEventListener('mouseenter', function () {
-			if (isPlaying) {
-				pauseAutoplay();
-			}
-		});
+			var rafPending = false;
+			viewport.addEventListener(
+				'scroll',
+				function () {
+					if (isSyncingProgrammatically || rafPending) {
+						return;
+					}
+					rafPending = true;
+					window.requestAnimationFrame(function () {
+						rafPending = false;
+						updateUI(findNearestSlideIndex());
+					});
+				},
+				{ passive: true }
+			);
 
-		var controlsBar = carousel.querySelector('.sad-carousel__controls');
-		if (controlsBar) {
-			controlsBar.addEventListener('mouseenter', function () {
-				if (isPlaying) {
-					pauseAutoplay();
-				}
-			});
-		}
+			// Touch swipe pauses autoplay until explicitly resumed.
+			viewport.addEventListener(
+				'touchstart',
+				function () {
+					if (isPlaying) {
+						pauseAutoplay();
+					}
+				},
+				{ passive: true }
+			);
 
-		// Keyboard focus entering the carousel pauses autoplay and stays paused until Play is pressed.
-		carousel.addEventListener('focusin', function (ev) {
-			if (ev.target === autoplayBtn && pointerDownOnToggle) {
-				return;
-			}
-			if (isPlaying) {
-				pauseAutoplay();
-			}
-		});
+			// Mouse drag support (coordinates with lightbox.js to prevent accidental clicks).
+			var isDragging = false;
+			var hasDragged = false;
+			var startX = 0;
+			var startScrollLeft = 0;
+			var dragClearTimer = null;
 
-		// Respect dynamic changes to prefers-reduced-motion.
-		if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
-			reducedMotionQuery.addEventListener('change', function () {
-				if (prefersReducedMotion()) {
-					pauseAutoplay();
-				} else {
-					syncAutoplayButton();
-				}
-			});
-		}
-
-		/* ---------------------------------------------------------------------
-		 * Controls, Keyboard & Drag Interactions
-		 * ------------------------------------------------------------------ */
-		if (prevBtn) {
-			prevBtn.addEventListener('click', function () {
-				pauseAutoplay();
-				goToSlide(activeIndex - 1);
-			});
-		}
-
-		if (nextBtn) {
-			nextBtn.addEventListener('click', function () {
-				pauseAutoplay();
-				goToSlide(activeIndex + 1);
-			});
-		}
-
-		dots.forEach(function (dot, i) {
-			dot.addEventListener('click', function () {
-				pauseAutoplay();
-				goToSlide(i);
-			});
-		});
-
-		carousel.addEventListener('keydown', function (ev) {
-			var lightbox = document.getElementById('sad-lightbox');
-			if (lightbox && !lightbox.hidden) {
-				return;
-			}
-			if (ev.key === 'ArrowLeft') {
-				ev.preventDefault();
-				pauseAutoplay();
-				goToSlide(activeIndex - 1);
-			} else if (ev.key === 'ArrowRight') {
-				ev.preventDefault();
-				pauseAutoplay();
-				goToSlide(activeIndex + 1);
-			}
-		});
-
-		var rafPending = false;
-		viewport.addEventListener(
-			'scroll',
-			function () {
-				if (isSyncingProgrammatically || rafPending) {
+			viewport.addEventListener('mousedown', function (ev) {
+				if (ev.button !== 0) {
 					return;
 				}
-				rafPending = true;
-				window.requestAnimationFrame(function () {
-					rafPending = false;
-					updateUI(findNearestSlideIndex());
-				});
-			},
-			{ passive: true }
-		);
-
-		// Touch swipe pauses autoplay until explicitly resumed.
-		viewport.addEventListener(
-			'touchstart',
-			function () {
 				if (isPlaying) {
 					pauseAutoplay();
 				}
-			},
-			{ passive: true }
-		);
+				isDragging = true;
+				hasDragged = false;
+				startX = ev.clientX;
+				startScrollLeft = viewport.scrollLeft;
+				viewport.classList.add('is-dragging');
+			});
 
-		// Mouse drag support (coordinates with lightbox.js to prevent accidental clicks).
-		var isDragging = false;
-		var hasDragged = false;
-		var startX = 0;
-		var startScrollLeft = 0;
-		var dragClearTimer = null;
+			window.addEventListener('mousemove', function (ev) {
+				if (!isDragging) {
+					return;
+				}
+				var deltaX = ev.clientX - startX;
+				if (Math.abs(deltaX) > 6) {
+					hasDragged = true;
+				}
+				if (hasDragged) {
+					ev.preventDefault();
+					viewport.scrollLeft = startScrollLeft - deltaX;
+				}
+			});
 
-		viewport.addEventListener('mousedown', function (ev) {
-			if (ev.button !== 0) {
-				return;
+			function finishDrag() {
+				if (!isDragging) {
+					return;
+				}
+				isDragging = false;
+				viewport.classList.remove('is-dragging');
+
+				if (hasDragged) {
+					carousel.setAttribute('data-sad-just-dragged', '1');
+					window.clearTimeout(dragClearTimer);
+					dragClearTimer = window.setTimeout(function () {
+						carousel.removeAttribute('data-sad-just-dragged');
+					}, 220);
+
+					goToSlide(findClosestByOffset(viewport.scrollLeft));
+				}
 			}
-			if (isPlaying) {
+
+			window.addEventListener('mouseup', finishDrag);
+			viewport.addEventListener('mouseleave', finishDrag);
+
+			window.addEventListener('resize', function () {
+				updateUI(activeIndex);
+			});
+
+			carousel.classList.add('is-carousel-ready');
+			updateUI(0);
+
+			if (prefersReducedMotion()) {
 				pauseAutoplay();
-			}
-			isDragging = true;
-			hasDragged = false;
-			startX = ev.clientX;
-			startScrollLeft = viewport.scrollLeft;
-			viewport.classList.add('is-dragging');
-		});
-
-		window.addEventListener('mousemove', function (ev) {
-			if (!isDragging) {
-				return;
-			}
-			var deltaX = ev.clientX - startX;
-			if (Math.abs(deltaX) > 6) {
-				hasDragged = true;
-			}
-			if (hasDragged) {
-				ev.preventDefault();
-				viewport.scrollLeft = startScrollLeft - deltaX;
+			} else {
+				startAutoplay();
 			}
 		});
+	}
 
-		function finishDrag() {
-			if (!isDragging) {
-				return;
-			}
-			isDragging = false;
-			viewport.classList.remove('is-dragging');
-
-			if (hasDragged) {
-				carousel.setAttribute('data-sad-just-dragged', '1');
-				window.clearTimeout(dragClearTimer);
-				dragClearTimer = window.setTimeout(function () {
-					carousel.removeAttribute('data-sad-just-dragged');
-				}, 220);
-
-				goToSlide(findClosestByOffset(viewport.scrollLeft));
-			}
-		}
-
-		window.addEventListener('mouseup', finishDrag);
-		viewport.addEventListener('mouseleave', finishDrag);
-
-		window.addEventListener('resize', function () {
-			updateUI(activeIndex);
-		});
-
-		carousel.classList.add('is-carousel-ready');
-		updateUI(0);
-
-		if (prefersReducedMotion()) {
-			pauseAutoplay();
-		} else {
-			startAutoplay();
-		}
-	});
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', initGalleryCarousels);
+	} else {
+		initGalleryCarousels();
+	}
 })();

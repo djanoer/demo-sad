@@ -137,13 +137,13 @@ function sad_get_products_by_line( $line ) {
  * @return array<string, mixed>
  */
 function sad_format_product_post( $post_id ) {
-	$title_id = get_the_title( $post_id );
+	$title_id = (string) get_post_field( 'post_title', $post_id );
 	$title_en = (string) get_post_meta( $post_id, '_sad_title_en', true );
 	if ( '' === trim( $title_en ) ) {
 		$title_en = $title_id;
 	}
 
-	$excerpt = get_the_excerpt( $post_id );
+	$excerpt = (string) get_post_field( 'post_excerpt', $post_id );
 	$content = wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) );
 	if ( '' === trim( $excerpt ) ) {
 		$excerpt = wp_trim_words( $content, 24, '...' );
@@ -279,7 +279,7 @@ function sad_get_gallery_items() {
 		while ( $query->have_posts() ) {
 			$query->the_post();
 			$post_id    = get_the_ID();
-			$title_id   = get_the_title( $post_id );
+			$title_id   = (string) get_post_field( 'post_title', $post_id );
 			$title_en   = (string) get_post_meta( $post_id, '_sad_title_en', true );
 			$caption_id = (string) get_post_meta( $post_id, '_sad_caption_id', true );
 			$caption_en = (string) get_post_meta( $post_id, '_sad_caption_en', true );
@@ -346,9 +346,9 @@ function sad_get_promo_items() {
 		while ( $query->have_posts() ) {
 			$query->the_post();
 			$post_id    = get_the_ID();
-			$title_id   = get_the_title( $post_id );
+			$title_id   = (string) get_post_field( 'post_title', $post_id );
 			$title_en   = (string) get_post_meta( $post_id, '_sad_title_en', true );
-			$excerpt    = get_the_excerpt( $post_id );
+			$excerpt    = (string) get_post_field( 'post_excerpt', $post_id );
 			$content    = wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) );
 			if ( '' === trim( $excerpt ) ) {
 				$excerpt = wp_trim_words( $content, 28, '...' );

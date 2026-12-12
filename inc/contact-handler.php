@@ -20,13 +20,17 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array{ok: bool, status_code: int, message_id: string, message_en: string}
  */
 function sad_process_contact_submission( $raw ) {
+	$lang_hint = isset( $raw['lang'] ) ? strtolower( sanitize_text_field( wp_unslash( (string) $raw['lang'] ) ) ) : '';
+	$is_en     = ( 0 === strpos( $lang_hint, 'en' ) ) || sad_is_english_request();
+
 	$nonce = isset( $raw['nonce'] ) ? sanitize_text_field( wp_unslash( (string) $raw['nonce'] ) ) : '';
 	if ( ! wp_verify_nonce( $nonce, SAD_CONTACT_NONCE ) ) {
 		return array(
 			'ok'          => false,
 			'status_code' => 403,
-			'message_id'  => 'Sesi formulir tidak valid. Muat ulang halaman lalu coba kembali.',
-			'message_en'  => 'Form session expired. Please reload the page and try again.',
+			'message'     => $is_en
+				? 'Form session expired. Please reload the page and try again.'
+				: 'Sesi formulir tidak valid. Muat ulang halaman lalu coba kembali.',
 		);
 	}
 
@@ -36,8 +40,9 @@ function sad_process_contact_submission( $raw ) {
 		return array(
 			'ok'          => false,
 			'status_code' => 400,
-			'message_id'  => 'Pengiriman ditolak oleh filter keamanan.',
-			'message_en'  => 'Submission rejected by spam protection.',
+			'message'     => $is_en
+				? 'Submission rejected by spam protection.'
+				: 'Pengiriman ditolak oleh filter keamanan.',
 		);
 	}
 
@@ -52,12 +57,10 @@ function sad_process_contact_submission( $raw ) {
 	}
 
 	if ( '' === $name || ! is_email( $email ) || '' === $message ) {
-		$err = sad_ui_pair( 'form_err_required' );
 		return array(
 			'ok'          => false,
 			'status_code' => 422,
-			'message_id'  => $err['id'],
-			'message_en'  => $err['en'],
+			'message'     => sad_ui_text( 'form_err_required', $is_en ),
 		);
 	}
 
@@ -97,21 +100,17 @@ function sad_process_contact_submission( $raw ) {
 	}
 
 	if ( ! $sent ) {
-		$fail = sad_ui_pair( 'form_err_send' );
 		return array(
 			'ok'          => false,
 			'status_code' => 500,
-			'message_id'  => $fail['id'],
-			'message_en'  => $fail['en'],
+			'message'     => sad_ui_text( 'form_err_send', $is_en ),
 		);
 	}
 
-	$ok = sad_ui_pair( 'form_ok_send' );
 	return array(
 		'ok'          => true,
 		'status_code' => 200,
-		'message_id'  => $ok['id'],
-		'message_en'  => $ok['en'],
+		'message'     => sad_ui_text( 'form_ok_send', $is_en ),
 	);
 }
 
@@ -125,19 +124,13 @@ function sad_handle_contact_ajax() {
 
 	if ( $result['ok'] ) {
 		wp_send_json_success(
-			array(
-				'message_id' => $result['message_id'],
-				'message_en' => $result['message_en'],
-			),
+			array( 'message' => $result['message'] ),
 			200
 		);
 	}
 
 	wp_send_json_error(
-		array(
-			'message_id' => $result['message_id'],
-			'message_en' => $result['message_en'],
-		),
+		array( 'message' => $result['message'] ),
 		$result['status_code']
 	);
 }

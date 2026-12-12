@@ -51,9 +51,9 @@
 	--sad-space-8: 64px;
 	--sad-space-12: 96px;
 
-	/* Typography (maximum 2 font families) */
-	--sad-font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-	--sad-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	/* Typography: IBM Plex Sans (U+0030-0039 digits only, flagged+footed '1') + Cormorant Garamond / Plus Jakarta Sans */
+	--sad-font-serif: 'IBM Plex Sans', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+	--sad-font-sans: 'IBM Plex Sans', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
 	/* Unified type scale */
 	--sad-text-display: clamp(2.5rem, 4.4vw, 3.5rem);

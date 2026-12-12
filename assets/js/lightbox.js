@@ -3,15 +3,9 @@
  *
  * Progressively enhances every gallery, promo, and product <img> marked with
  * [data-sad-lightbox] into a clickable, keyboard-accessible preview trigger.
+ * Reads live translated titles and captions directly from the rendered DOM so
+ * TranslatePress (/ and /en/) translates lightbox previews automatically.
  * Without JavaScript, images remain plain <img> elements with no broken links.
- *
- * Features:
- *  - Opens on click or Enter/Space key
- *  - Closes on × button, backdrop click, or Escape key
- *  - Restores focus to the exact image that opened the lightbox
- *  - Syncs bilingual (ID/EN) title & caption dynamically
- *  - Ignores accidental click events right after a gallery drag/swipe
- *  - Works in Light and Dark themes; respects prefers-reduced-motion
  */
 (function () {
 	'use strict';
@@ -28,33 +22,42 @@
 
 	var activeTrigger = null;
 
-	function getLang() {
-		return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'id';
+	function isEnglishPage() {
+		var lang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+		return lang.indexOf('en') === 0;
+	}
+
+	function extractMeta(img) {
+		var title = '';
+		var caption = '';
+		var card = img.closest('.sad-gallery-card, .sad-promo-card, .sad-product-card, .sad-detail__article, .sad-promo-article');
+
+		if (card) {
+			var titleEl = card.querySelector(
+				'.sad-gallery-card__title, .sad-promo-card__title, .sad-product-card__title, .sad-detail__title'
+			);
+			var descEl = card.querySelector(
+				'.sad-gallery-card__desc, .sad-promo-card__summary, .sad-product-card__desc, .sad-detail__lead'
+			);
+			if (titleEl) {
+				title = (titleEl.textContent || '').trim();
+			}
+			if (descEl) {
+				caption = (descEl.textContent || '').trim();
+			}
+		}
+
+		if (!title) {
+			title = (img.getAttribute('alt') || '').trim();
+		}
+
+		return { title: title, caption: caption };
 	}
 
 	function syncTriggerAria(img) {
-		var lang = getLang();
-		var prefix = lang === 'en' ? 'Enlarge image' : 'Perbesar gambar';
-		var title = img.getAttribute('data-title-' + lang) || img.getAttribute('alt') || '';
-		img.setAttribute('aria-label', title ? prefix + ': ' + title : prefix);
-	}
-
-	function updateLightboxCopy(img) {
-		if (!img) {
-			return;
-		}
-		var lang = getLang();
-		var title = img.getAttribute('data-title-' + lang) || img.getAttribute('alt') || '';
-		var caption = img.getAttribute('data-caption-' + lang) || '';
-
-		if (lightboxTitle) {
-			lightboxTitle.textContent = title;
-		}
-		if (lightboxDesc) {
-			lightboxDesc.textContent = caption;
-			lightboxDesc.hidden = !caption;
-		}
-		lightboxImg.alt = title;
+		var meta = extractMeta(img);
+		var prefix = isEnglishPage() ? 'Enlarge image' : 'Perbesar gambar';
+		img.setAttribute('aria-label', meta.title ? prefix + ': ' + meta.title : prefix);
 	}
 
 	function openLightbox(img) {
@@ -63,9 +66,19 @@
 			return;
 		}
 
+		var meta = extractMeta(img);
 		activeTrigger = img;
-		lightboxImg.src = img.getAttribute('data-img') || img.currentSrc || img.src || '';
-		updateLightboxCopy(img);
+		lightboxImg.src = img.currentSrc || img.src || '';
+		lightboxImg.alt = meta.title;
+
+		if (lightboxTitle) {
+			lightboxTitle.textContent = meta.title;
+		}
+		if (lightboxDesc) {
+			lightboxDesc.textContent = meta.caption;
+			lightboxDesc.hidden = !meta.caption;
+		}
+
 		lightbox.hidden = false;
 		document.body.classList.add('sad-lightbox-open');
 
@@ -115,13 +128,6 @@
 		if (ev.key === 'Escape' && !lightbox.hidden) {
 			ev.preventDefault();
 			closeLightbox();
-		}
-	});
-
-	document.addEventListener('sad:langchange', function () {
-		triggers.forEach(syncTriggerAria);
-		if (activeTrigger && !lightbox.hidden) {
-			updateLightboxCopy(activeTrigger);
 		}
 	});
 })();

@@ -90,14 +90,10 @@ get_header();
 					<img
 						class="sad-detail__img"
 						src="<?php echo esc_url( $sad_product['image_url'] ); ?>"
-						alt="<?php echo esc_attr( $sad_product['title_id'] . ' (DEMO)' ); ?>"
+						<?php echo sad_bi_attr( 'alt', $sad_product['title_id'] . ' (DEMO)', $sad_product['title_en'] . ' (DEMO)' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						width="600"
 						height="450"
 						data-sad-lightbox
-						data-title-id="<?php echo esc_attr( $sad_product['title_id'] ); ?>"
-						data-title-en="<?php echo esc_attr( $sad_product['title_en'] ); ?>"
-						data-caption-id="<?php echo esc_attr( $sad_product['summary_id'] ); ?>"
-						data-caption-en="<?php echo esc_attr( $sad_product['summary_en'] ); ?>"
 					/>
 				</div>
 
@@ -158,15 +154,11 @@ get_header();
 									<span class="sad-badge sad-badge--demo"><?php sad_e( 'badge_demo' ); ?></span>
 									<img
 										src="<?php echo esc_url( $rel['image_url'] ); ?>"
-										alt="<?php echo esc_attr( $rel['title_id'] . ' (DEMO)' ); ?>"
+										<?php echo sad_bi_attr( 'alt', $rel['title_id'] . ' (DEMO)', $rel['title_en'] . ' (DEMO)' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 										width="600"
 										height="450"
 										loading="lazy"
 										data-sad-lightbox
-										data-title-id="<?php echo esc_attr( $rel['title_id'] ); ?>"
-										data-title-en="<?php echo esc_attr( $rel['title_en'] ); ?>"
-										data-caption-id="<?php echo esc_attr( $rel['summary_id'] ); ?>"
-										data-caption-en="<?php echo esc_attr( $rel['summary_en'] ); ?>"
 									/>
 								</div>
 								<div class="sad-product-card__body">
