@@ -284,18 +284,15 @@ p {
 	opacity: 0.82;
 }
 
-/* Header & Sticky Navigation */
+/* Header & Navigation (static) */
 .sad-header {
-	position: sticky;
-	top: 0;
-	z-index: 1000;
+	position: static;
 	background: var(--sad-surface-header);
-	backdrop-filter: blur(10px);
-	-webkit-backdrop-filter: blur(10px);
 	border-bottom: 1px solid var(--sad-border-gold);
 }
 
 .sad-header__inner {
+	position: relative;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -491,7 +488,7 @@ p {
 /* Sections — Strict 8px scale rhythm */
 .sad-section {
 	padding: var(--sad-space-12) 0;
-	scroll-margin-top: calc(var(--sad-header-height) + var(--sad-space-2));
+	scroll-margin-top: var(--sad-space-2);
 }
 
 .sad-section--tinted {
@@ -788,7 +785,7 @@ p {
 
 /* 3. PRODUCTS */
 .sad-product-group {
-	scroll-margin-top: calc(var(--sad-header-height) + var(--sad-space-3));
+	scroll-margin-top: var(--sad-space-2);
 }
 
 .sad-product-group + .sad-product-group {
@@ -849,7 +846,9 @@ p {
 /* Uniform 16:9 image frames across all media-bearing sections */
 .sad-product-card__media {
 	position: relative;
+	margin: var(--sad-space-3) var(--sad-space-3) 0;
 	aspect-ratio: 16 / 9;
+	border-radius: var(--sad-radius-sm);
 	overflow: hidden;
 	background: var(--sad-brand-cream);
 }
@@ -1342,7 +1341,9 @@ body.sad-lightbox-open {
 
 .sad-promo-card__media {
 	position: relative;
+	margin: var(--sad-space-3) var(--sad-space-3) 0;
 	aspect-ratio: 16 / 9;
+	border-radius: var(--sad-radius-sm);
 	overflow: hidden;
 	background: var(--sad-surface-elevated);
 }
@@ -2003,6 +2004,7 @@ body.sad-lightbox-open {
 		top: 100%;
 		left: 0;
 		right: 0;
+		z-index: 100;
 		background: var(--sad-surface);
 		border-bottom: 2px solid var(--sad-accent);
 		padding: var(--sad-space-2) var(--sad-space-3) var(--sad-space-3);
