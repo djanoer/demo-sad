@@ -124,6 +124,18 @@ function sad_get_ui_strings() {
 			'id' => 'Perbesar gambar galeri',
 			'en' => 'Enlarge gallery image',
 		),
+		'gallery_photo_singular' => array(
+			'id' => 'foto',
+			'en' => 'photo',
+		),
+		'gallery_photo_plural'   => array(
+			'id' => 'foto',
+			'en' => 'photos',
+		),
+		'gallery_batch_view'     => array(
+			'id' => 'Lihat',
+			'en' => 'View',
+		),
 		'carousel_label'      => array(
 			'id' => 'Karusel galeri gambar demo',
 			'en' => 'Demo gallery image carousel',
@@ -337,6 +349,36 @@ function sad_ui_text( $key, $is_en = null ) {
 	$pair = sad_ui_pair( $key );
 	$en   = ( null === $is_en ) ? sad_is_english_request() : (bool) $is_en;
 	return $en ? $pair['en'] : $pair['id'];
+}
+
+/**
+ * Formats a plural-aware gallery photo count ("1 foto" / "2 foto", "1 photo" / "2 photos").
+ *
+ * @param int       $count Number of photos in the batch.
+ * @param bool|null $is_en Optional explicit language override.
+ * @return string
+ */
+function sad_format_gallery_count( $count, $is_en = null ) {
+	$n   = max( 0, (int) $count );
+	$key = ( 1 === $n ) ? 'gallery_photo_singular' : 'gallery_photo_plural';
+	return sprintf( '%d %s', $n, sad_ui_text( $key, $is_en ) );
+}
+
+/**
+ * Builds the plural-aware bilingual accessible button name for a gallery batch card.
+ *
+ * @param int       $count       Number of photos in the batch.
+ * @param string    $theme_label Theme title in the matching language.
+ * @param bool|null $is_en       Optional explicit language override.
+ * @return string
+ */
+function sad_format_gallery_batch_label( $count, $theme_label, $is_en = null ) {
+	return sprintf(
+		'%s %s: %s',
+		sad_ui_text( 'gallery_batch_view', $is_en ),
+		sad_format_gallery_count( $count, $is_en ),
+		$theme_label
+	);
 }
 
 /**

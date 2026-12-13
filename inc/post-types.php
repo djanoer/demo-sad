@@ -236,14 +236,38 @@ function sad_render_product_meta_box( $post ) {
 function sad_render_gallery_meta_box( $post ) {
 	wp_nonce_field( 'sad_save_meta', 'sad_meta_nonce' );
 
+	$themes     = sad_get_gallery_themes();
+	$category   = sanitize_key( (string) get_post_meta( $post->ID, SAD_GALLERY_META_CATEGORY, true ) );
+	$theme_keys = array_keys( $themes );
+	if ( '' === $category && ! empty( $theme_keys ) ) {
+		$category = $theme_keys[0];
+	}
 	$title_en   = (string) get_post_meta( $post->ID, '_sad_title_en', true );
 	$caption_id = (string) get_post_meta( $post->ID, '_sad_caption_id', true );
 	$caption_en = (string) get_post_meta( $post->ID, '_sad_caption_en', true );
 	?>
 	<p class="description">
-		<?php esc_html_e( 'Upload your image in the Featured Image panel on the right, then enter Indonesian and English captions below. It will appear immediately in the Gallery section.', SAD_TEXT_DOMAIN ); ?>
+		<?php esc_html_e( 'Upload your image in the Featured Image panel on the right, pick its gallery theme, and enter Indonesian and English captions below. It will appear immediately inside its theme batch.', SAD_TEXT_DOMAIN ); ?>
 	</p>
 	<table class="form-table">
+		<tr>
+			<th><label for="sad_gallery_category"><?php esc_html_e( 'Gallery Theme', SAD_TEXT_DOMAIN ); ?></label></th>
+			<td>
+				<select id="sad_gallery_category" name="sad_gallery_category">
+					<?php foreach ( $themes as $slug => $meta ) : ?>
+						<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $category, $slug ); ?>>
+							<?php echo esc_html( $meta['label_id'] . ' / ' . $meta['label_en'] ); ?>
+						</option>
+					<?php endforeach; ?>
+					<?php if ( '' !== $category && ! isset( $themes[ $category ] ) ) : ?>
+						<?php $fallback_meta = sad_resolve_gallery_theme_meta( $category ); ?>
+						<option value="<?php echo esc_attr( $category ); ?>" selected="selected">
+							<?php echo esc_html( $fallback_meta['label_en'] ); ?>
+						</option>
+					<?php endif; ?>
+				</select>
+			</td>
+		</tr>
 		<tr>
 			<th><label for="sad_title_en"><?php esc_html_e( 'English Title (Optional)', SAD_TEXT_DOMAIN ); ?></label></th>
 			<td><input type="text" id="sad_title_en" name="sad_title_en" class="regular-text" value="<?php echo esc_attr( $title_en ); ?>" /></td>
@@ -334,6 +358,13 @@ function sad_save_custom_meta( $post_id ) {
 		$line = sanitize_key( wp_unslash( $_POST['sad_product_line'] ) );
 		if ( in_array( $line, array( SAD_LINE_AMDK, SAD_LINE_SUADE ), true ) ) {
 			update_post_meta( $post_id, '_sad_product_line', $line );
+		}
+	}
+
+	if ( isset( $_POST['sad_gallery_category'] ) ) {
+		$gallery_cat = sanitize_key( wp_unslash( $_POST['sad_gallery_category'] ) );
+		if ( '' !== $gallery_cat ) {
+			update_post_meta( $post_id, SAD_GALLERY_META_CATEGORY, $gallery_cat );
 		}
 	}
 

@@ -53,8 +53,8 @@ $sad_suade_list = sad_get_products_by_line( SAD_LINE_SUADE );
 			</div>
 
 			<div class="sad-product-grid">
-				<?php foreach ( $sad_amdk_items as $product ) : ?>
-					<article class="sad-card sad-product-card">
+				<?php foreach ( $sad_amdk_items as $sad_amdk_index => $product ) : ?>
+					<article class="sad-card sad-product-card" style="--sad-reveal-index: <?php echo esc_attr( (string) $sad_amdk_index ); ?>;">
 						<div class="sad-product-card__media">
 							<span class="sad-badge sad-badge--demo"><?php sad_e( 'badge_demo' ); ?></span>
 							<img
@@ -135,8 +135,8 @@ $sad_suade_list = sad_get_products_by_line( SAD_LINE_SUADE );
 				</div>
 
 				<div class="sad-product-grid sad-product-grid--four">
-					<?php foreach ( $sad_suade_list as $product ) : ?>
-						<article class="sad-card sad-product-card sad-product-card--suade">
+					<?php foreach ( $sad_suade_list as $sad_suade_index => $product ) : ?>
+						<article class="sad-card sad-product-card sad-product-card--suade" style="--sad-reveal-index: <?php echo esc_attr( (string) $sad_suade_index ); ?>;">
 							<div class="sad-product-card__media">
 								<span class="sad-badge sad-badge--demo"><?php sad_e( 'badge_demo' ); ?></span>
 								<span class="sad-badge sad-badge--age sad-badge--corner"><?php sad_e( 'badge_21_plus' ); ?></span>

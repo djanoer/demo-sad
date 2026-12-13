@@ -22,16 +22,14 @@ $sad_logo_url = sad_get_logo_url();
 	<div class="sad-container">
 		<div class="sad-hero__grid">
 			<div class="sad-hero__emblem">
-				<div class="sad-hero__logo-frame">
-					<img
-						class="sad-hero__logo"
-						src="<?php echo esc_url( $sad_logo_url ); ?>"
-						alt="<?php echo esc_attr( SAD_COMPANY_NAME . ' — Official Brand Emblem' ); ?>"
-						width="260"
-						height="357"
-						fetchpriority="high"
-					/>
-				</div>
+				<img
+					class="sad-hero__logo"
+					src="<?php echo esc_url( $sad_logo_url ); ?>"
+					alt="<?php echo esc_attr( SAD_COMPANY_NAME . ' — Official Brand Emblem' ); ?>"
+					width="<?php echo esc_attr( (string) SAD_HERO_LOGO_WIDTH ); ?>"
+					height="<?php echo esc_attr( (string) SAD_HERO_LOGO_HEIGHT ); ?>"
+					fetchpriority="high"
+				/>
 			</div>
 
 			<div class="sad-hero__content">

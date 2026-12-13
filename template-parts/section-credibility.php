@@ -17,7 +17,7 @@ $sad_demo = sad_get_demo_content();
 $sad_cred = $sad_demo['credibility'];
 ?>
 
-<section id="credibility" class="sad-section sad-section--tinted sad-credibility" aria-labelledby="sad-credibility-title">
+<section id="credibility" class="sad-section sad-section--tinted sad-credibility sad-reveal--fade" aria-labelledby="sad-credibility-title">
 	<div class="sad-container">
 		<div class="sad-section__header">
 			<p class="sad-eyebrow"><?php sad_e_pair( $sad_cred['eyebrow'] ); ?></p>
@@ -33,8 +33,8 @@ $sad_cred = $sad_demo['credibility'];
 		</div>
 
 		<div class="sad-facts-grid">
-			<?php foreach ( $sad_cred['facts'] as $fact ) : ?>
-				<article class="sad-card sad-fact-card">
+			<?php foreach ( $sad_cred['facts'] as $sad_fact_index => $fact ) : ?>
+				<article class="sad-card sad-fact-card" style="--sad-reveal-index: <?php echo esc_attr( (string) $sad_fact_index ); ?>;">
 					<p class="sad-fact-card__metric">
 						<?php echo sad_bi_html( $fact['metric_id'], $fact['metric_en'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</p>

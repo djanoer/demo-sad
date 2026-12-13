@@ -71,6 +71,24 @@
 	--sad-radius-sm: 8px;
 	--sad-radius-md: 8px;
 	--sad-header-height: 80px;
+	--sad-hero-logo-width: 320px;
+	--sad-hero-logo-width-mobile: 176px;
+
+	/* Motion — one timing language for the whole theme */
+	--sad-motion-duration-ui: 0.2s;
+	--sad-motion-duration-ui-med: 0.25s;
+	--sad-motion-duration-fast: 0.45s;
+	--sad-motion-duration-base: 0.6s;
+	--sad-motion-duration-hero: 0.8s;
+	--sad-motion-delay-hero: 0.1s;
+	--sad-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--sad-motion-ease-out: ease-out;
+	--sad-reveal-distance: 20px;
+	--sad-reveal-scale: 0.98;
+	--sad-reveal-stagger-step: 70ms;
+	--sad-reveal-stagger-max: 5;
+	--sad-hero-emblem-distance: 12px;
+	--sad-hero-emblem-scale: 0.96;
 
 	/* Light theme (Default — Cream canvas, Navy text, Gold accents & primary CTA only) */
 	--sad-bg: var(--sad-brand-cream);

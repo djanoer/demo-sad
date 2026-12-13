@@ -341,8 +341,8 @@ function sad_get_demo_content() {
 				'en' => 'Gallery: Tabanan, Production & Craft',
 			),
 			'subtitle' => array(
-				'id' => 'Enam visual konsep di bawah adalah contoh ilustrasi demo — gambaran suasana Tabanan, fasilitas produksi, dan proses peracikan yang akan digantikan foto asli setelah kerja sama disepakati.',
-				'en' => 'The six concept visuals below are demo illustrations — a preview of the Tabanan setting, production facility, and brewing process, to be replaced with authentic photography once the partnership is confirmed.',
+				'id' => 'Koleksi visual demo dikelompokkan per tema — klik satu kartu untuk melihat semua foto di dalam temanya. Foto asli akan menggantikan ilustrasi ini setelah kerja sama disepakati.',
+				'en' => 'The demo visuals below are grouped by theme — open a card to view every photo in its theme. Authentic photography will replace these illustrations once the partnership is confirmed.',
 			),
 		),
 

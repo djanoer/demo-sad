@@ -64,6 +64,31 @@ function sad_resolve_post_image_url( $post_id, $fallback_file = '', $size = 'lar
 }
 
 /**
+ * Resolves the real pixel dimensions for a post's Featured Image, falling back
+ * to the named gallery dimension constants when no attachment dimensions exist.
+ *
+ * @param int    $post_id WordPress post ID.
+ * @param string $size    WordPress image size.
+ * @return array{width: int, height: int}
+ */
+function sad_resolve_post_image_dimensions( $post_id, $size = 'large' ) {
+	if ( $post_id > 0 && has_post_thumbnail( $post_id ) ) {
+		$src = wp_get_attachment_image_src( get_post_thumbnail_id( $post_id ), $size );
+		if ( is_array( $src ) && ! empty( $src[1] ) && ! empty( $src[2] ) ) {
+			return array(
+				'width'  => (int) $src[1],
+				'height' => (int) $src[2],
+			);
+		}
+	}
+
+	return array(
+		'width'  => SAD_GALLERY_DEFAULT_WIDTH,
+		'height' => SAD_GALLERY_DEFAULT_HEIGHT,
+	);
+}
+
+/**
  * Retrieves products for a specific line ('amdk' or 'suade') from CPT,
  * falling back to content/demo-content.php if no published posts exist yet.
  *
@@ -266,7 +291,7 @@ function sad_get_gallery_items() {
 		array(
 			'post_type'      => SAD_CPT_GALLERY,
 			'post_status'    => 'publish',
-			'posts_per_page' => 30,
+			'posts_per_page' => SAD_GALLERY_MAX_ITEMS,
 			'orderby'        => array(
 				'menu_order' => 'ASC',
 				'date'       => 'DESC',
@@ -274,16 +299,35 @@ function sad_get_gallery_items() {
 		)
 	);
 
+	$demo          = sad_get_demo_content();
+	$demo_cat_map  = array();
+	foreach ( $demo['gallery'] as $demo_entry ) {
+		if ( ! empty( $demo_entry['slug'] ) && ! empty( $demo_entry['category'] ) ) {
+			$demo_cat_map[ $demo_entry['slug'] ] = sanitize_key( $demo_entry['category'] );
+		}
+	}
+
 	$items = array();
 	if ( $query->have_posts() ) {
 		while ( $query->have_posts() ) {
 			$query->the_post();
 			$post_id    = get_the_ID();
+			$slug       = (string) get_post_field( 'post_name', $post_id );
 			$title_id   = (string) get_post_field( 'post_title', $post_id );
 			$title_en   = (string) get_post_meta( $post_id, '_sad_title_en', true );
 			$caption_id = (string) get_post_meta( $post_id, '_sad_caption_id', true );
 			$caption_en = (string) get_post_meta( $post_id, '_sad_caption_en', true );
 			$meta_img   = (string) get_post_meta( $post_id, '_sad_demo_image', true );
+			$category   = sanitize_key( (string) get_post_meta( $post_id, SAD_GALLERY_META_CATEGORY, true ) );
+			$dims       = sad_resolve_post_image_dimensions( $post_id );
+
+			if ( '' === $category && isset( $demo_cat_map[ $slug ] ) ) {
+				$category = $demo_cat_map[ $slug ];
+			}
+			if ( '' === $category ) {
+				$theme_keys = array_keys( sad_get_gallery_themes() );
+				$category   = $theme_keys[0];
+			}
 
 			if ( '' === trim( $title_en ) ) {
 				$title_en = $title_id;
@@ -296,31 +340,71 @@ function sad_get_gallery_items() {
 			}
 
 			$items[] = array(
-				'id'         => $post_id,
-				'image_url'  => sad_resolve_post_image_url( $post_id, '' !== $meta_img ? $meta_img : 'demo-gallery-01.svg' ),
-				'title_id'   => $title_id,
-				'title_en'   => $title_en,
-				'caption_id' => $caption_id,
-				'caption_en' => $caption_en,
+				'id'           => $post_id,
+				'category'     => $category,
+				'image_url'    => sad_resolve_post_image_url( $post_id, '' !== $meta_img ? $meta_img : 'demo-gallery-01.svg' ),
+				'image_width'  => $dims['width'],
+				'image_height' => $dims['height'],
+				'title_id'     => $title_id,
+				'title_en'     => $title_en,
+				'caption_id'   => $caption_id,
+				'caption_en'   => $caption_en,
 			);
 		}
 		wp_reset_postdata();
 		return $items;
 	}
 
-	$demo = sad_get_demo_content();
 	foreach ( $demo['gallery'] as $entry ) {
 		$items[] = array(
-			'id'         => 0,
-			'image_url'  => sad_get_demo_image_url( $entry['demo_image'] ),
-			'title_id'   => $entry['title_id'],
-			'title_en'   => $entry['title_en'],
-			'caption_id' => $entry['caption_id'],
-			'caption_en' => $entry['caption_en'],
+			'id'           => 0,
+			'category'     => sanitize_key( (string) $entry['category'] ),
+			'image_url'    => sad_get_demo_image_url( $entry['demo_image'] ),
+			'image_width'  => SAD_GALLERY_DEFAULT_WIDTH,
+			'image_height' => SAD_GALLERY_DEFAULT_HEIGHT,
+			'title_id'     => $entry['title_id'],
+			'title_en'     => $entry['title_en'],
+			'caption_id'   => $entry['caption_id'],
+			'caption_en'   => $entry['caption_en'],
 		);
 	}
 
 	return $items;
+}
+
+/**
+ * Groups gallery items into themed batches ordered by first item menu_order.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function sad_get_gallery_batches() {
+	$items   = sad_get_gallery_items();
+	$grouped = array();
+
+	foreach ( $items as $item ) {
+		$meta = sad_resolve_gallery_theme_meta( isset( $item['category'] ) ? $item['category'] : '' );
+		$slug = $meta['slug'];
+		if ( ! isset( $grouped[ $slug ] ) ) {
+			$grouped[ $slug ] = array(
+				'slug'     => $slug,
+				'label_id' => $meta['label_id'],
+				'label_en' => $meta['label_en'],
+				'line_id'  => $meta['line_id'],
+				'line_en'  => $meta['line_en'],
+				'cover'    => $item,
+				'items'    => array(),
+			);
+		}
+		$grouped[ $slug ]['items'][] = $item;
+	}
+
+	$batches = array();
+	foreach ( $grouped as $batch ) {
+		$batch['count'] = count( $batch['items'] );
+		$batches[]      = $batch;
+	}
+
+	return $batches;
 }
 
 /**

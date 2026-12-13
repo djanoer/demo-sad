@@ -83,6 +83,7 @@ function sad_seed_demo_content( $force = false ) {
 		);
 		if ( ! is_wp_error( $post_id ) && $post_id > 0 ) {
 			update_post_meta( $post_id, '_sad_demo_image', $item['demo_image'] );
+			update_post_meta( $post_id, SAD_GALLERY_META_CATEGORY, sanitize_key( $item['category'] ) );
 			update_post_meta( $post_id, '_sad_title_en', $item['title_en'] );
 			update_post_meta( $post_id, '_sad_caption_id', $item['caption_id'] );
 			update_post_meta( $post_id, '_sad_caption_en', $item['caption_en'] );
@@ -119,11 +120,50 @@ function sad_seed_demo_content( $force = false ) {
 		}
 	}
 
+	sad_backfill_demo_gallery_categories( true );
 	update_option( SAD_OPTION_SEEDED, time() );
 	flush_rewrite_rules();
 
 	return $counts;
 }
+
+/**
+ * Backfills _sad_gallery_category on already-seeded demo gallery posts once.
+ *
+ * @param bool $force Whether to run even if the backfill option is already set.
+ * @return void
+ */
+function sad_backfill_demo_gallery_categories( $force = false ) {
+	if ( ! $force && get_option( SAD_OPTION_GALLERY_CAT_BACKFILLED ) ) {
+		return;
+	}
+
+	$demo = sad_get_demo_content();
+	foreach ( $demo['gallery'] as $item ) {
+		if ( empty( $item['slug'] ) || empty( $item['category'] ) ) {
+			continue;
+		}
+		$existing = get_posts(
+			array(
+				'name'           => $item['slug'],
+				'post_type'      => SAD_CPT_GALLERY,
+				'post_status'    => array( 'publish', 'draft', 'pending', 'private' ),
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+			)
+		);
+		if ( ! empty( $existing ) ) {
+			$post_id = (int) $existing[0];
+			$current = (string) get_post_meta( $post_id, SAD_GALLERY_META_CATEGORY, true );
+			if ( '' === trim( $current ) ) {
+				update_post_meta( $post_id, SAD_GALLERY_META_CATEGORY, sanitize_key( $item['category'] ) );
+			}
+		}
+	}
+
+	update_option( SAD_OPTION_GALLERY_CAT_BACKFILLED, time() );
+}
+add_action( 'init', 'sad_backfill_demo_gallery_categories', 20 );
 
 /**
  * Checks whether a post with a specific slug already exists for a given post type.

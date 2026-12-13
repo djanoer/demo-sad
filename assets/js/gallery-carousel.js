@@ -58,6 +58,7 @@
 			var dots = Array.prototype.slice.call(
 				carousel.querySelectorAll('[data-sad-carousel-dot]')
 			);
+			var counterEl = carousel.querySelector('[data-sad-carousel-counter]');
 			var autoplayBtn = carousel.querySelector('[data-sad-carousel-autoplay]');
 			var pauseLabel = carousel.querySelector('[data-sad-autoplay-pause-label]');
 			var resumeLabel = carousel.querySelector('[data-sad-autoplay-resume-label]');
@@ -106,6 +107,10 @@
 				slides.forEach(function (slide, i) {
 					slide.classList.toggle('is-active-slide', i === activeIndex);
 				});
+
+				if (counterEl) {
+					counterEl.textContent = (activeIndex + 1) + ' / ' + slides.length;
+				}
 
 				if (prevBtn) {
 					prevBtn.disabled = activeIndex <= 0;

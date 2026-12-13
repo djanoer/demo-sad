@@ -34,7 +34,7 @@ body.sad-body {
 	color: var(--sad-text);
 	background-color: var(--sad-bg);
 	overflow-x: clip;
-	transition: background-color 0.25s ease, color 0.25s ease;
+	transition: background-color var(--sad-motion-duration-ui-med) ease, color var(--sad-motion-duration-ui-med) ease;
 }
 
 img {
@@ -229,7 +229,7 @@ p {
 	letter-spacing: 0.02em;
 	text-decoration: none;
 	cursor: pointer;
-	transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+	transition: background-color var(--sad-motion-duration-ui) ease, color var(--sad-motion-duration-ui) ease, border-color var(--sad-motion-duration-ui) ease, transform var(--sad-motion-duration-ui) ease;
 }
 
 .sad-btn:hover {
@@ -291,7 +291,7 @@ p {
 	color: var(--sad-text-strong);
 	text-decoration: none;
 	border-bottom: 1.5px solid var(--sad-accent);
-	transition: opacity 0.2s ease, border-color 0.2s ease;
+	transition: opacity var(--sad-motion-duration-ui) ease, border-color var(--sad-motion-duration-ui) ease;
 }
 
 .sad-link-arrow:hover {
@@ -391,7 +391,7 @@ body.admin-bar .sad-product-group {
 	color: var(--sad-text);
 	text-decoration: none;
 	border-bottom: 2px solid transparent;
-	transition: color 0.2s ease, border-color 0.2s ease;
+	transition: color var(--sad-motion-duration-ui) ease, border-color var(--sad-motion-duration-ui) ease;
 }
 
 .sad-nav__link:hover,
@@ -433,7 +433,7 @@ body.admin-bar .sad-product-group {
 	font-weight: 700;
 	letter-spacing: 0.06em;
 	text-decoration: none;
-	transition: background-color 0.2s ease, color 0.2s ease;
+	transition: background-color var(--sad-motion-duration-ui) ease, color var(--sad-motion-duration-ui) ease;
 }
 
 .sad-trp-switcher__item:hover {
@@ -465,7 +465,7 @@ body.admin-bar .sad-product-group {
 	font-size: var(--sad-text-xs);
 	font-weight: 700;
 	cursor: pointer;
-	transition: background-color 0.2s ease, border-color 0.2s ease;
+	transition: background-color var(--sad-motion-duration-ui) ease, border-color var(--sad-motion-duration-ui) ease;
 }
 
 .sad-theme-toggle:hover {
@@ -499,7 +499,7 @@ body.admin-bar .sad-product-group {
 	background: var(--sad-text-strong);
 	border-radius: 2px;
 	transform-origin: center;
-	transition: transform 0.25s ease, opacity 0.2s ease;
+	transition: transform var(--sad-motion-duration-ui-med) ease, opacity var(--sad-motion-duration-ui) ease;
 }
 
 .sad-menu-toggle[aria-expanded="true"] .sad-menu-toggle__bar:nth-child(1) {
@@ -545,14 +545,59 @@ body.admin-bar .sad-product-group {
 	margin: 0 auto;
 }
 
-/* Content-first subtle reveal enhancement (always readable, never opacity: 0) */
+/* Content-first scroll reveals — one motion language via tokens */
 .sad-reveal {
-	transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+	transition: transform var(--sad-motion-duration-base) var(--sad-motion-ease),
+		opacity var(--sad-motion-duration-base) ease;
 }
 
 .sad-reveal.is-reveal-pending {
-	opacity: 0.92;
-	transform: translateY(12px);
+	opacity: 0;
+	transform: translateY(var(--sad-reveal-distance));
+}
+
+.sad-reveal--scale.is-reveal-pending {
+	opacity: 0;
+	transform: scale(var(--sad-reveal-scale));
+}
+
+.sad-reveal--fade.is-reveal-pending {
+	opacity: 0;
+	transform: none;
+}
+
+/* Staggered card reveals for Products, Gallery batches, and Credibility only */
+.sad-products.sad-reveal .sad-product-card,
+.sad-gallery.sad-reveal .sad-gallery-card,
+.sad-credibility.sad-reveal .sad-fact-card {
+	transition: transform var(--sad-motion-duration-base) var(--sad-motion-ease),
+		opacity var(--sad-motion-duration-base) ease,
+		box-shadow var(--sad-motion-duration-ui) ease;
+}
+
+.sad-products.is-reveal-pending .sad-product-card,
+.sad-gallery.is-reveal-pending .sad-gallery-card {
+	opacity: 0;
+	transform: translateY(var(--sad-reveal-distance));
+}
+
+.sad-credibility.is-reveal-pending .sad-fact-card {
+	opacity: 0;
+	transform: none;
+}
+
+.sad-products:not(.is-reveal-pending) .sad-product-card,
+.sad-gallery:not(.is-reveal-pending) .sad-gallery-card,
+.sad-credibility:not(.is-reveal-pending) .sad-fact-card {
+	transition-delay: calc(
+		min(var(--sad-reveal-index, 0), var(--sad-reveal-stagger-max)) *
+		var(--sad-reveal-stagger-step)
+	);
+}
+
+.sad-products:not(.is-reveal-pending) .sad-product-card:hover,
+.sad-gallery:not(.is-reveal-pending) .sad-gallery-card:hover {
+	transition-delay: 0s;
 }
 
 /* Unified Card System */
@@ -562,14 +607,14 @@ body.admin-bar .sad-product-group {
 	border-top: 2px solid var(--sad-accent);
 	border-radius: var(--sad-radius-md);
 	box-shadow: var(--sad-shadow-card);
-	transition: transform 0.2s ease, box-shadow 0.2s ease;
+	transition: transform var(--sad-motion-duration-ui) ease, box-shadow var(--sad-motion-duration-ui) ease;
 }
 
 .sad-card:hover {
 	box-shadow: var(--sad-shadow-hover);
 }
 
-/* 1. HERO — 12-column balanced proportion, single focal point */
+/* 1. HERO — 12-column balanced proportion, frameless verified emblem */
 .sad-hero {
 	padding: var(--sad-space-8) 0;
 }
@@ -581,20 +626,10 @@ body.admin-bar .sad-product-group {
 	gap: var(--sad-space-8);
 }
 
-.sad-hero__emblem {
-	grid-column: span 5;
-	display: flex;
-	justify-content: center;
-}
-
-.sad-hero__content {
-	grid-column: span 7;
-}
-
 @keyframes sad-hero-emblem-in {
 	from {
 		opacity: 0;
-		transform: translateY(12px) scale(0.96);
+		transform: translateY(var(--sad-hero-emblem-distance)) scale(var(--sad-hero-emblem-scale));
 	}
 	to {
 		opacity: 1;
@@ -602,17 +637,19 @@ body.admin-bar .sad-product-group {
 	}
 }
 
-.sad-hero__logo-frame {
-	padding: var(--sad-space-4);
-	border-radius: 160px;
-	border: 1.5px solid var(--sad-accent);
-	background: var(--sad-brand-cream);
-	box-shadow: var(--sad-shadow-card);
-	animation: sad-hero-emblem-in 0.8s ease-out 0.1s backwards;
+.sad-hero__emblem {
+	grid-column: span 5;
+	display: flex;
+	justify-content: center;
+	animation: sad-hero-emblem-in var(--sad-motion-duration-hero) var(--sad-motion-ease-out) var(--sad-motion-delay-hero) backwards;
+}
+
+.sad-hero__content {
+	grid-column: span 7;
 }
 
 .sad-hero__logo {
-	width: 256px;
+	width: var(--sad-hero-logo-width);
 	max-width: 100%;
 	height: auto;
 }
@@ -1120,7 +1157,7 @@ body.admin-bar .sad-product-group {
 	font-size: var(--sad-text-sm);
 	font-weight: 600;
 	cursor: pointer;
-	transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+	transition: background-color var(--sad-motion-duration-ui) ease, color var(--sad-motion-duration-ui) ease, border-color var(--sad-motion-duration-ui) ease;
 }
 
 .sad-carousel__autoplay:hover:not(:disabled) {
@@ -1199,7 +1236,7 @@ body.admin-bar .sad-product-group {
 	font-weight: 700;
 	line-height: 1;
 	cursor: pointer;
-	transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+	transition: background-color var(--sad-motion-duration-ui) ease, color var(--sad-motion-duration-ui) ease, border-color var(--sad-motion-duration-ui) ease, opacity var(--sad-motion-duration-ui) ease;
 }
 
 .sad-carousel__btn:hover:not(:disabled) {
@@ -1243,7 +1280,7 @@ body.admin-bar .sad-product-group {
 	border-radius: 999px;
 	border: 1.5px solid var(--sad-text-strong);
 	background: transparent;
-	transition: width 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+	transition: width var(--sad-motion-duration-ui) ease, background-color var(--sad-motion-duration-ui) ease, border-color var(--sad-motion-duration-ui) ease;
 }
 
 .sad-carousel__dot.is-active::after {
@@ -1252,11 +1289,41 @@ body.admin-bar .sad-product-group {
 	border-color: var(--sad-accent);
 }
 
+.sad-carousel__counter {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 48px;
+	min-height: 44px;
+	padding: 0 var(--sad-space-2);
+	font-size: var(--sad-text-sm);
+	font-weight: 700;
+	color: var(--sad-text-strong);
+}
+
 .sad-gallery-card {
 	margin: 0;
 	overflow: hidden;
 	display: flex;
 	flex-direction: column;
+}
+
+.sad-gallery-card__trigger {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.sad-gallery-card__trigger:focus-visible {
+	outline: 3px solid var(--sad-focus-ring);
+	outline-offset: -3px;
 }
 
 .sad-gallery-card__media {
@@ -1269,11 +1336,22 @@ body.admin-bar .sad-product-group {
 	overflow: hidden;
 }
 
+.sad-gallery-card__count {
+	position: absolute;
+	top: var(--sad-space-2);
+	left: var(--sad-space-2);
+	z-index: 2;
+}
+
 .sad-gallery-card__img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	transition: transform 0.3s ease;
+	transition: transform var(--sad-motion-duration-ui-med) ease;
+}
+
+.sad-gallery-card__trigger:hover .sad-gallery-card__img {
+	transform: scale(1.02);
 }
 
 .sad-gallery-card__img[src$=".svg"] {
@@ -1281,6 +1359,7 @@ body.admin-bar .sad-product-group {
 }
 
 .sad-gallery-card__caption {
+	display: block;
 	padding: var(--sad-space-3);
 	flex: 1;
 }
@@ -1294,15 +1373,16 @@ body.admin-bar .sad-product-group {
 }
 
 .sad-gallery-card__desc {
+	display: block;
 	font-size: var(--sad-text-sm);
 	color: var(--sad-text-muted);
 	margin: 0;
 }
 
-/* Clickable preview images (gallery, promo & product — JS enhanced) */
+/* Clickable preview images (promo & product — JS enhanced) */
 img[data-sad-lightbox].is-lightbox-ready {
 	cursor: zoom-in;
-	transition: transform 0.25s ease;
+	transition: transform var(--sad-motion-duration-ui-med) ease;
 }
 
 img[data-sad-lightbox].is-lightbox-ready:hover {
@@ -1379,6 +1459,7 @@ body.sad-lightbox-open {
 	align-items: center;
 	justify-content: center;
 	margin-bottom: var(--sad-space-2);
+	touch-action: pan-y;
 }
 
 .sad-lightbox__img {
@@ -1406,7 +1487,7 @@ body.sad-lightbox-open {
 	line-height: 1;
 	box-shadow: var(--sad-shadow-hover);
 	cursor: pointer;
-	transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+	transition: background-color var(--sad-motion-duration-ui) ease, color var(--sad-motion-duration-ui) ease, border-color var(--sad-motion-duration-ui) ease;
 }
 
 .sad-lightbox__nav[hidden] {
@@ -1736,7 +1817,7 @@ body.sad-lightbox-open {
 	border: 1.5px solid var(--sad-border);
 	background: var(--sad-bg);
 	color: var(--sad-text-strong);
-	transition: border-color 0.2s ease;
+	transition: border-color var(--sad-motion-duration-ui) ease;
 }
 
 .sad-form__textarea {
@@ -2091,7 +2172,7 @@ body.sad-lightbox-open {
 @keyframes sad-fade-in {
 	from {
 		opacity: 0;
-		transform: translateY(6px);
+		transform: translateY(var(--sad-space-1));
 	}
 	to {
 		opacity: 1;
@@ -2118,8 +2199,8 @@ body.sad-lightbox-open {
 	font-weight: 700;
 	box-shadow: var(--sad-shadow-hover);
 	cursor: pointer;
-	animation: sad-fade-in 0.22s ease;
-	transition: background-color 0.2s ease, transform 0.2s ease;
+	animation: sad-fade-in var(--sad-motion-duration-ui-med) ease;
+	transition: background-color var(--sad-motion-duration-ui) ease, transform var(--sad-motion-duration-ui) ease;
 }
 
 .sad-back-to-top[hidden] {
@@ -2279,7 +2360,7 @@ body.sad-lightbox-open {
 		display: block;
 		visibility: hidden;
 		opacity: 0;
-		transform: translateY(-8px);
+		transform: translateY(calc(var(--sad-space-1) * -1));
 		pointer-events: none;
 		position: absolute;
 		top: 100%;
@@ -2289,7 +2370,7 @@ body.sad-lightbox-open {
 		border-bottom: 2px solid var(--sad-accent);
 		padding: var(--sad-space-2) var(--sad-space-3) var(--sad-space-3);
 		box-shadow: var(--sad-shadow-hover);
-		transition: opacity 0.24s ease, transform 0.24s ease, visibility 0s linear 0.24s;
+		transition: opacity var(--sad-motion-duration-ui-med) ease, transform var(--sad-motion-duration-ui-med) ease, visibility 0s linear var(--sad-motion-duration-ui-med);
 	}
 
 	.sad-nav.is-open {
@@ -2297,7 +2378,7 @@ body.sad-lightbox-open {
 		opacity: 1;
 		transform: translateY(0);
 		pointer-events: auto;
-		transition: opacity 0.24s ease, transform 0.24s ease, visibility 0s linear 0s;
+		transition: opacity var(--sad-motion-duration-ui-med) ease, transform var(--sad-motion-duration-ui-med) ease, visibility 0s linear 0s;
 	}
 
 	.sad-nav__list {
@@ -2385,12 +2466,8 @@ body.sad-lightbox-open {
 		padding: 0;
 	}
 
-	.sad-hero__logo-frame {
-		padding: var(--sad-space-3);
-	}
-
 	.sad-hero__logo {
-		width: 176px;
+		width: var(--sad-hero-logo-width-mobile);
 	}
 
 	.sad-pillars,
@@ -2450,20 +2527,27 @@ body.sad-lightbox-open {
 	}
 
 	.sad-reveal,
-	.sad-reveal.is-reveal-pending {
+	.sad-reveal.is-reveal-pending,
+	.sad-reveal--scale.is-reveal-pending,
+	.sad-reveal--fade.is-reveal-pending,
+	.sad-products.is-reveal-pending .sad-product-card,
+	.sad-gallery.is-reveal-pending .sad-gallery-card,
+	.sad-credibility.is-reveal-pending .sad-fact-card {
 		opacity: 1;
 		transform: none;
+		transition-delay: 0s;
 	}
 
 	.sad-btn:hover,
 	.sad-product-card:hover,
 	.sad-promo-card:hover,
 	.sad-back-to-top:hover,
+	.sad-gallery-card__trigger:hover .sad-gallery-card__img,
 	img[data-sad-lightbox].is-lightbox-ready:hover {
 		transform: none;
 	}
 
-	.sad-hero__logo-frame {
+	.sad-hero__emblem {
 		animation: none;
 	}
 

@@ -20,6 +20,11 @@ define( 'SAD_TEXT_DOMAIN', 'sumber-air-dewa' );
 define( 'SAD_DEFAULT_THEME', 'light' );
 define( 'SAD_MIN_DRINKING_AGE', 21 );
 define( 'SAD_GALLERY_AUTOPLAY_MS', 5000 );
+define( 'SAD_GALLERY_MAX_ITEMS', 30 );
+define( 'SAD_GALLERY_DOTS_MAX', 8 );
+define( 'SAD_GALLERY_DEFAULT_WIDTH', 800 );
+define( 'SAD_GALLERY_DEFAULT_HEIGHT', 600 );
+define( 'SAD_GALLERY_META_CATEGORY', '_sad_gallery_category' );
 
 // Client-side storage keys.
 define( 'SAD_STORAGE_THEME', 'sad_demo_theme' );
@@ -34,14 +39,17 @@ define( 'SAD_CPT_PROMO', 'sad_promo' );
 define( 'SAD_LINE_AMDK', 'amdk' );
 define( 'SAD_LINE_SUADE', 'suade' );
 
-// Demo seed state option key.
+// Demo seed state option keys.
 define( 'SAD_OPTION_SEEDED', 'sad_demo_content_seeded_v1' );
+define( 'SAD_OPTION_GALLERY_CAT_BACKFILLED', 'sad_gallery_category_backfilled_v1' );
 define( 'SAD_OPTION_CONTACT_EMAIL', 'sad_demo_contact_email' );
 
 // Brand assets (real verified logo file).
 define( 'SAD_LOGO_REL_PATH', 'assets/logo-sad2.png' );
 define( 'SAD_LOGO_WIDTH', 1188 );
 define( 'SAD_LOGO_HEIGHT', 1632 );
+define( 'SAD_HERO_LOGO_WIDTH', 320 );
+define( 'SAD_HERO_LOGO_HEIGHT', 440 );
 
 // Verified company facts (PRD Section 1.3 & FR-09 / FR-10 / FR-17).
 define( 'SAD_COMPANY_NAME', 'PT Sumber Air Dewa' );
@@ -85,6 +93,71 @@ function sad_get_design_tokens() {
 		'dark_bg'         => '#1B2B3A',
 		'dark_surface'    => '#23374A',
 		'dark_gold_hover' => '#DFC580',
+	);
+}
+
+/**
+ * Returns the single source of truth for gallery theme batches.
+ *
+ * @return array<string, array{label_id: string, label_en: string, line_id: string, line_en: string}>
+ */
+function sad_get_gallery_themes() {
+	return array(
+		'heritage' => array(
+			'label_id' => 'Warisan & Kegiatan',
+			'label_en' => 'Heritage & Activities',
+			'line_id'  => 'Suasana Tabanan dan jejak kegiatan merek.',
+			'line_en'  => "The Tabanan setting and the brand's activity footprint.",
+		),
+		'amdk'     => array(
+			'label_id' => 'Lini AMDK',
+			'label_en' => 'AMDK Line',
+			'line_id'  => 'Lini pengemasan dan kontrol kualitas air.',
+			'line_en'  => 'Bottling line and water quality control.',
+		),
+		'suade'    => array(
+			'label_id' => 'Craft SUADE',
+			'label_en' => 'SUADE Craft',
+			'line_id'  => 'Fasilitas microbrewery & winery SUADE.',
+			'line_en'  => 'The SUADE microbrewery & winery facility.',
+		),
+		'facility' => array(
+			'label_id' => 'Fasilitas & Bahan Baku',
+			'label_en' => 'Facility & Ingredients',
+			'line_id'  => 'Bahan baku pilihan asal Eropa.',
+			'line_en'  => 'Selected raw materials from Europe.',
+		),
+	);
+}
+
+/**
+ * Resolves metadata for a gallery theme slug, falling back to a humanized
+ * slug for unknown future categories without inventing translations.
+ *
+ * @param string $slug Gallery category slug.
+ * @return array{slug: string, label_id: string, label_en: string, line_id: string, line_en: string}
+ */
+function sad_resolve_gallery_theme_meta( $slug ) {
+	$clean  = sanitize_key( (string) $slug );
+	$themes = sad_get_gallery_themes();
+
+	if ( '' !== $clean && isset( $themes[ $clean ] ) ) {
+		return array_merge( array( 'slug' => $clean ), $themes[ $clean ] );
+	}
+
+	if ( '' === $clean ) {
+		$keys  = array_keys( $themes );
+		$first = $keys[0];
+		return array_merge( array( 'slug' => $first ), $themes[ $first ] );
+	}
+
+	$human = ucwords( str_replace( array( '-', '_' ), ' ', $clean ) );
+	return array(
+		'slug'     => $clean,
+		'label_id' => $human,
+		'label_en' => $human,
+		'line_id'  => '',
+		'line_en'  => '',
 	);
 }
 
