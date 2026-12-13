@@ -591,12 +591,24 @@ body.admin-bar .sad-product-group {
 	grid-column: span 7;
 }
 
+@keyframes sad-hero-emblem-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px) scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+
 .sad-hero__logo-frame {
 	padding: var(--sad-space-4);
 	border-radius: 160px;
 	border: 1.5px solid var(--sad-accent);
 	background: var(--sad-brand-cream);
 	box-shadow: var(--sad-shadow-card);
+	animation: sad-hero-emblem-in 0.8s ease-out 0.1s backwards;
 }
 
 .sad-hero__logo {
@@ -2449,6 +2461,10 @@ body.sad-lightbox-open {
 	.sad-back-to-top:hover,
 	img[data-sad-lightbox].is-lightbox-ready:hover {
 		transform: none;
+	}
+
+	.sad-hero__logo-frame {
+		animation: none;
 	}
 
 	.sad-back-to-top {
