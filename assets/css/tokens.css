@@ -71,8 +71,8 @@
 	--sad-radius-sm: 8px;
 	--sad-radius-md: 8px;
 	--sad-header-height: 80px;
-	--sad-hero-logo-width: 320px;
-	--sad-hero-logo-width-mobile: 176px;
+	--sad-hero-logo-width: 360px;
+	--sad-hero-logo-width-mobile: 200px;
 
 	/* Motion — one timing language for the whole theme */
 	--sad-motion-duration-ui: 0.2s;

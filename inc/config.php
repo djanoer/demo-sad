@@ -48,8 +48,8 @@ define( 'SAD_OPTION_CONTACT_EMAIL', 'sad_demo_contact_email' );
 define( 'SAD_LOGO_REL_PATH', 'assets/logo-sad2.png' );
 define( 'SAD_LOGO_WIDTH', 1188 );
 define( 'SAD_LOGO_HEIGHT', 1632 );
-define( 'SAD_HERO_LOGO_WIDTH', 320 );
-define( 'SAD_HERO_LOGO_HEIGHT', 440 );
+define( 'SAD_HERO_LOGO_WIDTH', 360 );
+define( 'SAD_HERO_LOGO_HEIGHT', 495 );
 
 // Verified company facts (PRD Section 1.3 & FR-09 / FR-10 / FR-17).
 define( 'SAD_COMPANY_NAME', 'PT Sumber Air Dewa' );
